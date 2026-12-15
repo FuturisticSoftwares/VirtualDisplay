@@ -1,0 +1,12 @@
+{
+  "name": "@futuristicsoftwares/virtualdisplay",
+  "version": "1.0.0",
+  "description": "FS-OS Virtual Screen Display — Standalone Sci-Fi HUD Virtual Desktop Environment for CyberDeckOS & Web",
+  "main": "src/virtual-display.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FuturisticSoftwares/VirtualDisplay.git"
+  },
+  "author": "FuturisticSoftwares (Team White Hat / PinoyUnknown)",
+  "license": "MIT"
+}
