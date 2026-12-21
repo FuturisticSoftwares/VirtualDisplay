@@ -36,7 +36,7 @@
 
   (function runBoot() {
     let i = 0;
-    const stepMs = 450;
+    const stepMs = 210;
     const timer = setInterval(() => {
       if (bootDone) { clearInterval(timer); return; }
       if (i < BOOT_LINES.length) {
@@ -45,13 +45,15 @@
         i++;
       } else {
         clearInterval(timer);
-        setTimeout(finishBoot, 450);
+        setTimeout(finishBoot, 250);
       }
     }, stepMs);
   })();
 
   const APPS = [
-    { id: 'world', label: 'WORLD 3D', icon: '◎', url: 'http://127.0.0.1:8765/index.html?open=world' },
+    { id: 'world', label: 'CyberWorld 3D', icon: '◎', url: 'http://127.0.0.1:8765/index.html' },
+    { id: 'cctv', label: 'Public CCTV', icon: '◉', url: '../CyberDeck-PUBLIC-CCTV/index.html' },
+    { id: 'keyboard', label: 'CyberKeyboard', icon: '⌨', url: '../CyberKeyboard-FloatingUI/index.html' },
     { id: 'terminal', label: 'TerminalDeck', icon: '>_', text: 'CyberDeckOS Virtual Terminal ready.\nUse Konsole or TerminalDeck-WebUI for full shell commands.' },
     { id: 'spoofing', label: 'SpoofingBrowser', icon: '◈', url: 'https://spoofingbrowser.vercel.app/' },
     { id: 'portal', label: 'PinoyUnknown', icon: '✦', url: 'https://pinoyunknown.github.io/' },
