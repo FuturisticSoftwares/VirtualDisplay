@@ -305,13 +305,12 @@
   }
 
   /* ── 4. Smart CyberWorld URL Resolver (Local 8765 -> GitHub Pages) ── */
-  let resolvedWorldUrl = window.location.protocol.startsWith('http') && /127\.0\.0\.1|localhost/.test(window.location.hostname)
-    ? `${window.location.origin}/index.html`
-    : 'https://futuristicsoftwares.github.io/index.html';
+  let resolvedWorldUrl = 'https://futuristicsoftwares.github.io/index.html?open=world';
 
-  fetch('http://127.0.0.1:8765/index.html', { mode: 'no-cors' })
-    .then(() => {
-      resolvedWorldUrl = 'http://127.0.0.1:8765/index.html';
+  fetch('http://127.0.0.1:8765/api/public/deck-manifest')
+    .then((r) => {
+      if (!r.ok) throw new Error('offline');
+      resolvedWorldUrl = 'http://127.0.0.1:8765/index.html?open=world';
       const ws = document.getElementById('vd-world-stat');
       if (ws) ws.textContent = 'LOCAL 8765';
     })
@@ -320,9 +319,10 @@
       if (ws) ws.textContent = 'CLOUD LIVE';
     });
 
-  /* ── 5. All 12 Fast Native-Quality Built-In Virtual Apps ────────── */
+  /* ── 5. All 13 Fast Native-Quality Built-In Virtual Apps ────────── */
   const APPS = [
     { id: 'world', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
+    { id: 'localai', label: 'Local AI', icon: '★', kind: 'localai' },
     { id: 'radio', label: 'Intl WebRadio', icon: '📻', kind: 'radio' },
     { id: 'terminal', label: 'CyberShell', icon: '>_', kind: 'terminal' },
     { id: 'netscan', label: 'Net Scanner', icon: '⚡', kind: 'netscan' },
@@ -336,6 +336,35 @@
     { id: 'updater', label: 'GitHub Sync', icon: '↻', kind: 'updater' }
   ];
 
+  async function askBuiltInOllama(promptText) {
+    const base = 'http://127.0.0.1:11434';
+    let model = 'qwen2.5:0.5b';
+    try {
+      const tagRes = await fetch(`${base}/api/tags`);
+      if (tagRes.ok) {
+        const tagData = await tagRes.json();
+        const names = (tagData.models || []).map((m) => m.name).filter(Boolean);
+        if (names.length) model = names.includes('qwen2.5:0.5b') ? 'qwen2.5:0.5b' : names[0];
+      }
+    } catch (_e) { /* use default */ }
+    const res = await fetch(`${base}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: 'You are CyberDeckOS Built-In Local AI Assistant running locally via Ollama. Answer clearly and concisely.' },
+          { role: 'user', content: promptText }
+        ],
+        stream: false,
+        options: { temperature: 0.6, num_predict: 420 }
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return { model, reply: String((data.message && data.message.content) || data.response || '(empty response)').trim() };
+  }
+
   let zTop = 12;
   let winCount = 0;
   let lastFocusedInput = null;
@@ -346,9 +375,61 @@
   function buildAppContent(app, body) {
     if (app.kind === 'world' || app.kind === 'iframe') {
       body.style.padding = '0';
+      body.style.gap = '0';
       const targetUrl = app.kind === 'world' ? resolvedWorldUrl : app.url;
-      const frame = el('iframe', { className: 'vd-win__frame', src: targetUrl, title: app.label, referrerpolicy: 'no-referrer' });
+      const frame = el('iframe', {
+        className: 'vd-win__frame',
+        src: targetUrl,
+        title: app.label,
+        referrerpolicy: 'no-referrer',
+        allow: 'fullscreen; autoplay; geolocation'
+      });
+      const urlLbl = el('span', { text: targetUrl, style: 'font-size:9.5px;color:#7ecae6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;' });
+      const toolbar = el('div', {
+        style: 'display:flex;align-items:center;gap:5px;padding:4px 7px;background:#040d1b;border-bottom:1px solid rgba(56,236,255,0.28);'
+      }, [
+        urlLbl,
+        el('button', { type: 'button', className: 'vd-btn', text: '↻ RELOAD', onClick: () => { frame.src = targetUrl; } }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '↗ OPEN TAB', onClick: () => { window.open(targetUrl, '_blank', 'noopener,noreferrer'); } })
+      ]);
+      body.appendChild(toolbar);
       body.appendChild(frame);
+      return;
+    }
+
+    if (app.kind === 'localai') {
+      const out = el('pre', {
+        className: 'vd-term-out',
+        text: 'CYBERDECK OS // BUILT-IN LOCAL OLLAMA AI (127.0.0.1:11434 — ZERO INSTALL)\nConnecting to local Ollama engine...\n'
+      });
+      const inp = el('input', { className: 'vd-input', type: 'text', placeholder: 'Ask CyberDeckOS Built-In Local AI anything...', autocomplete: 'off' });
+      fetch('http://127.0.0.1:11434/api/tags')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const names = ((d && d.models) || []).map((m) => m.name).filter(Boolean);
+          out.textContent = `CYBERDECK OS // BUILT-IN LOCAL OLLAMA AI READY\nActive Models: ${names.join(', ') || 'qwen2.5:0.5b'}\nAsk ANY question below — general knowledge, cybersecurity, OSINT, Linux, or coding.\n`;
+        })
+        .catch(() => {
+          out.textContent = 'CYBERDECK OS // BUILT-IN LOCAL OLLAMA AI\nNote: Running outside CyberDeckOS or Ollama starting on 127.0.0.1:11434.\nType a question below to connect.\n';
+        });
+      const sendAi = async () => {
+        const q = inp.value.trim();
+        if (!q) return;
+        inp.value = '';
+        out.textContent += `\n[YOU] ${q}\n[AI] Thinking locally...\n`;
+        out.scrollTop = out.scrollHeight;
+        try {
+          const res = await askBuiltInOllama(q);
+          out.textContent += `[OLLAMA · ${res.model}]\n${res.reply}\n`;
+        } catch (err) {
+          out.textContent += `[LOCAL AI] Could not reach 127.0.0.1:11434 (${err && err.message || 'offline'}). Inside CyberDeckOS, Ollama starts automatically on boot.\n`;
+        }
+        out.scrollTop = out.scrollHeight;
+      };
+      body.appendChild(out);
+      body.appendChild(el('form', { className: 'vd-term-form', onSubmit: (e) => { e.preventDefault(); sendAi(); } }, [
+        inp, el('button', { type: 'submit', className: 'vd-btn vd-btn--ok', text: 'ASK AI' })
+      ]));
       return;
     }
 
@@ -378,7 +459,22 @@
         const arg = rest.join(' ');
         const lc = cmd.toLowerCase();
         if (lc === 'help') {
-          print('Available commands:\n  help           Show commands\n  neofetch       System & viewport telemetry\n  ip             Real live Public IP / ASN / GeoIP lookup\n  dns <domain>   Real live DNS-over-HTTPS A/MX records\n  calc <expr>    Math calculator (e.g. calc (45+15)*2)\n  radio          Open Lower-Third International Web Radio\n  world          Open CyberWorld 3D\n  date / whoami / uname / clear');
+          print('Available commands:\n  help           Show commands\n  ai <question>  Ask Built-In Local Ollama AI (127.0.0.1:11434)\n  neofetch       System & viewport telemetry\n  ip             Real live Public IP / ASN / GeoIP lookup\n  dns <domain>   Real live DNS-over-HTTPS A/MX records\n  calc <expr>    Math calculator (e.g. calc (45+15)*2)\n  radio          Open Lower-Third International Web Radio\n  world / cctv / notes / sysmon / aiapp\n  date / whoami / uname / clear');
+        } else if (lc === 'ai') {
+          if (!arg) { print('Usage: ai <your question>'); }
+          else {
+            print('Querying Built-In Local Ollama AI...');
+            try {
+              const r = await askBuiltInOllama(arg);
+              print(`[${r.model}]\n${r.reply}`);
+            } catch (_e) { print('[ERR] Local Ollama 127.0.0.1:11434 not reachable from this host.'); }
+          }
+        } else if (lc === 'cctv') {
+          openApp(APPS.find((x) => x.id === 'cctv'));
+          print('[OK] Launched Global Public CCTV.');
+        } else if (lc === 'aiapp') {
+          openApp(APPS.find((x) => x.id === 'localai'));
+          print('[OK] Launched Built-In Local AI.');
         } else if (lc === 'clear') {
           out.textContent = '';
         } else if (lc === 'date') {
@@ -464,24 +560,42 @@
     }
 
     if (app.kind === 'cctv') {
-      const status = el('div', { text: 'Loading live open government traffic cameras (Singapore LTA API)...' });
+      const GLOBAL_VD_CAMS = [
+        { name: 'Norway · Live MJPEG Street', reg: 'EUROPE · NO', url: 'http://77.222.181.11:8080/mjpg/video.mjpg', live: true },
+        { name: 'USA · Live MJPEG Public Cam', reg: 'AMERICAS · US', url: 'http://204.106.237.68:88/mjpg/1/video.mjpg', live: true },
+        { name: 'Philippines · DOST-PAGASA Animated Radar', reg: 'ASIA · PH', url: 'https://src.meteopilipinas.gov.ph/repo/mtsat-colored/24hour/latest-him-colored.gif', live: true },
+        { name: 'Australia · Sydney Harbour Bridge IP', reg: 'ASIA · AU', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/sydney_harbour_bridge.jpeg', live: false },
+        { name: 'Hong Kong · Kowloon Nathan Rd IP', reg: 'ASIA · HK', url: 'https://tdcctv.data.one.gov.hk/K107F.JPG', live: false },
+        { name: 'Hong Kong · Tsing Ma Bridge IP', reg: 'ASIA · HK', url: 'https://tdcctv.data.one.gov.hk/TC551F.JPG', live: false },
+        { name: 'USA Seattle · I-5 Express Lanes IP', reg: 'AMERICAS · US', url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg', live: false },
+        { name: 'Space · JMA Himawari-9 Asia & PH', reg: 'SPACE · GEO', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg', live: false }
+      ];
+      const status = el('div', { text: 'Streaming live global public CCTV (NO / US / PH / AU / HK / SG / Space)...' });
       const grid = el('div', { className: 'vd-cctv-grid' });
       const loadCams = async () => {
-        status.textContent = 'Syncing live open municipal traffic cameras...';
+        status.textContent = 'Syncing global continuous MJPEG + Asia/World public cameras...';
+        const ts = Date.now();
+        grid.textContent = '';
+        GLOBAL_VD_CAMS.forEach((c) => {
+          const src = c.live ? c.url : `${c.url}?t=${ts}`;
+          grid.appendChild(el('div', { className: 'vd-cctv-card' }, [
+            el('img', { src, alt: c.name, referrerpolicy: 'no-referrer', loading: 'eager' }),
+            el('span', { text: `${c.live ? '● LIVE' : '● IP'} · ${c.name}` })
+          ]));
+        });
         try {
           const d = await fetch('https://api.data.gov.sg/v1/transport/traffic-images').then((r) => r.json());
-          const cams = (d?.items?.[0]?.cameras || []).slice(0, 8);
-          grid.textContent = '';
+          const cams = (d?.items?.[0]?.cameras || []).slice(0, 4);
           cams.forEach((c) => {
             if (!c.image || !c.image.startsWith('https://images.data.gov.sg/')) return;
             grid.appendChild(el('div', { className: 'vd-cctv-card' }, [
-              el('img', { src: c.image, alt: `Camera ${c.camera_id}`, loading: 'lazy' }),
-              el('span', { text: `CAM #${c.camera_id} • ${Number(c.location?.latitude || 0).toFixed(4)}, ${Number(c.location?.longitude || 0).toFixed(4)}` })
+              el('img', { src: c.image, alt: `Singapore Cam ${c.camera_id}`, referrerpolicy: 'no-referrer', loading: 'lazy' }),
+              el('span', { text: `● ASIA · SG LTA #${c.camera_id}` })
             ]));
           });
-          status.textContent = `LIVE PUBLIC CCTV ACTIVE (${cams.length} open government traffic feeds)`;
+          status.textContent = `LIVE GLOBAL CCTV ACTIVE (${GLOBAL_VD_CAMS.length + cams.length} simultaneous streams: NO / US / PH / AU / HK / SG / Space)`;
         } catch (_e) {
-          status.textContent = 'Open traffic camera feed temporarily unreachable (check internet).';
+          status.textContent = `LIVE GLOBAL CCTV ACTIVE (${GLOBAL_VD_CAMS.length} continuous MJPEG & public streams)`;
         }
       };
       body.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
@@ -682,12 +796,19 @@
   });
   document.getElementById('vd-tile-btn')?.addEventListener('click', () => {
     const wins = Array.from(winHost.querySelectorAll('.vd-win:not(.is-min)'));
+    const desk = document.getElementById('vd-desktop');
+    const leftPad = 196;
+    const rightPad = (conkyEl && !conkyEl.classList.contains('is-hidden') && !isMobile()) ? 256 : 16;
+    const availW = Math.max(420, (desk ? desk.clientWidth : window.innerWidth) - leftPad - rightPad);
+    const availH = Math.max(320, (desk ? desk.clientHeight : (window.innerHeight - 90)) - 24);
+    const colW = Math.max(260, Math.floor((availW - 10) / 2));
+    const rowH = Math.max(220, Math.floor((availH - 10) / Math.max(1, Math.ceil(wins.length / 2))));
     wins.forEach((w, idx) => {
       w.classList.remove('is-max');
-      w.style.left = `${200 + (idx % 2) * 440}px`;
-      w.style.top = `${12 + Math.floor(idx / 2) * 320}px`;
-      w.style.width = '430px';
-      w.style.height = '310px';
+      w.style.left = `${leftPad + (idx % 2) * (colW + 10)}px`;
+      w.style.top = `${10 + Math.floor(idx / 2) * (rowH + 10)}px`;
+      w.style.width = `${colW}px`;
+      w.style.height = `${rowH}px`;
     });
   });
 

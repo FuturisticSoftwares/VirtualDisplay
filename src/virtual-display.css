@@ -299,7 +299,7 @@ html, body.vd-body {
 .vd-radio-row:hover, .vd-radio-row.is-active { background: rgba(46, 242, 164, 0.18); border-color: var(--vd-emerald); }
 
 /* App Internal Helpers */
-.vd-term-out { flex: 1; overflow: auto; background: #02050c; border: 1px solid rgba(56, 236, 255, 0.22); padding: 8px; font-size: 11px; color: #a7f3d0; white-space: pre-wrap; margin: 0; }
+.vd-term-out { flex: 1; overflow: auto; background: #02050c; border: 1px solid rgba(56, 236, 255, 0.22); padding: 8px; font-size: 9.2px; line-height: 1.28; color: #a7f3d0; white-space: pre; margin: 0; }
 .vd-term-form { display: flex; gap: 6px; }
 .vd-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .vd-calc-btn { padding: 10px; font-size: 13px; font-weight: 700; }
