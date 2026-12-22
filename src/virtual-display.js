@@ -446,7 +446,7 @@
         '[ USER   ]  whitehat',
         '[ SYSTEM ]  CYBERDECKOS PROFESSIONAL (HARDENED KERNEL)',
         '[ SHELL  ]  PowerShell 7.4 // CyberDeckOS Virtual Shell',
-        '[ STATUS ]  Online — Type "help" (neofetch, ip, dns <domain>, ai <q>, calc, radio, world, clear)'
+        '[ STATUS ]  Online — Type "help" (tools, usage <nmap|web|wifi>, neofetch, ip, dns <domain>, ai <q>, clear)'
       ].join('\n');
 
       const artPre = el('pre', { className: 'vd-term-banner', text: WHD_ART });
@@ -493,7 +493,21 @@
         const arg = rest.join(' ');
         const lc = cmd.toLowerCase();
         if (lc === 'help') {
-          print('Available commands:\n  help           Show commands\n  ai <question>  Ask Built-In Local Ollama AI (127.0.0.1:11434)\n  neofetch       System & viewport telemetry\n  ip             Real live Public IP / ASN / GeoIP lookup\n  dns <domain>   Real live DNS-over-HTTPS A/MX records\n  calc <expr>    Math calculator (e.g. calc (45+15)*2)\n  radio          Open Lower-Third International Web Radio\n  world / cctv / notes / sysmon / aiapp\n  date / whoami / uname / clear');
+          print('Available commands:\n  help            Show commands\n  tools / scanners List built-in Network, Web & Wi-Fi scanner commands\n  usage <tool>    Show exact usage (nmap, nikto, sqlmap, gobuster, wifi, web, harden)\n  ai <question>   Ask Built-In Local Ollama AI (127.0.0.1:11434)\n  neofetch        System & viewport telemetry\n  ip              Real live Public IP / ASN / GeoIP lookup\n  dns <domain>    Real live DNS-over-HTTPS A/MX records\n  calc <expr>     Math calculator (e.g. calc (45+15)*2)\n  radio           Open Lower-Third International Web Radio\n  world / cctv / notes / sysmon / aiapp\n  date / whoami / uname / clear');
+        } else if (lc === 'tools' || lc === 'scanners') {
+          print('=== CYBERDECK OS // NETWORK, WEB & WI-FI SCANNER COMMANDS ===\n[NETWORK]  nmap -sV -sC -T4 <target> | sudo arp-scan --localnet | sudo masscan <cidr> -p80,443\n[WEB]      nikto -h <url> | sqlmap -u "<url>" --batch | gobuster dir -u <url> -w /usr/share/wordlists/dirb/common.txt\n[WEB+]     ffuf -u <url>/FUZZ -w common.txt | whatweb -v <url> | sslscan <host>:443 | wapiti -u <url>\n[WI-FI]    iw dev | nmcli dev wifi list | sudo airodump-ng wlan0mon | wavemon\n[OSINT]    dnsrecon -d <domain> | whois <domain> | exiftool <file>\n[SECURITY] sudo cyberdeck-harden --audit | sudo cyber-anonymous start\nType "usage nmap", "usage web", "usage wifi", "usage sqlmap", or "usage harden" for full examples.');
+        } else if (lc === 'usage') {
+          const u = (arg || 'all').toLowerCase();
+          const map = {
+            nmap: 'NMAP USAGE:\n  nmap -sn 192.168.1.0/24           # Ping sweep LAN\n  nmap -sV -sC -T4 <target>         # Service + default scripts\n  nmap -p- --open -T4 <target>      # All 65,535 open ports\n  sudo nmap -sS -O -A <target>      # Stealth SYN + OS detect',
+            web: 'WEB SCANNERS USAGE:\n  nikto -h https://target.local     # Web server headers & CVEs\n  whatweb -v https://target.local   # Stack/CMS fingerprint\n  wafw00f https://target.local      # WAF detection\n  gobuster dir -u https://target.local -w /usr/share/wordlists/dirb/common.txt\n  sslscan target.local:443          # TLS/cipher audit',
+            nikto: 'NIKTO USAGE:\n  nikto -h https://target.local\n  nikto -h http://127.0.0.1:8765 -o nikto-report.txt',
+            sqlmap: 'SQLMAP USAGE:\n  sqlmap -u "https://target.local/item?id=1" --batch --banner\n  sqlmap -u "https://target.local/item?id=1" --dbs --batch',
+            gobuster: 'GOBUSTER & FFUF USAGE:\n  gobuster dir -u https://target.local -w /usr/share/wordlists/dirb/common.txt\n  ffuf -u https://target.local/FUZZ -w /usr/share/wordlists/dirb/common.txt -mc 200,301,302',
+            wifi: 'WI-FI SCANNERS USAGE:\n  iw dev                            # Show Wi-Fi interfaces\n  nmcli dev wifi list               # List nearby SSIDs & channels\n  sudo airmon-ng start wlan0        # Enable monitor mode\n  sudo airodump-ng wlan0mon         # Live AP & client scanner\n  wavemon                           # Live RF signal/SNR monitor',
+            harden: 'CYBERDECK KERNEL & OS SECURITY:\n  sudo cyberdeck-harden --audit     # 12-point KSPP + UFW + AppArmor score\n  sudo cyberdeck-harden --verify    # SHA-256 anti-tamper seal check\n  sudo cyber-anonymous start        # Full Tor IPv4/IPv6 + fingerprint shield'
+          };
+          print(map[u] || 'Usage: usage <nmap|web|nikto|sqlmap|gobuster|wifi|harden>  (or type "tools")');
         } else if (lc === 'ai') {
           if (!arg) { print('Usage: ai <your question>'); }
           else {
