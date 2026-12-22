@@ -434,21 +434,55 @@
     }
 
     if (app.kind === 'terminal') {
-      const WHD_BANNER = [
+      const WHD_ART = [
         '██╗    ██╗██╗  ██╗██╗████████╗███████╗██╗  ██╗ █████╗ ████████╗██████╗ ███████╗██╗   ██╗',
         '██║    ██║██║  ██║██║╚══██╔══╝██╔════╝██║  ██║██╔══██╗╚══██╔══╝██╔══██╗██╔════╝██║   ██║',
         '██║ █╗ ██║███████║██║   ██║   █████╗  ███████║███████║   ██║   ██║  ██║█████╗  ██║   ██║',
         '██║███╗██║██╔══██║██║   ██║   ██╔══╝  ██╔══██║██╔══██║   ██║   ██║  ██║██╔══╝  ╚██╗ ██╔╝',
         '╚███╔███╔╝██║  ██║██║   ██║   ███████╗██║  ██║██║  ██║   ██║   ██████╔╝███████╗ ╚████╔╝ ',
-        ' ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚══════╝  ╚═══╝  ',
-        '                         instagram.com/pinoyunknown',
-        '  [ USER   ]  whitehat',
-        '  [ SYSTEM ]  CYBERDECKOS',
-        '  [ SHELL  ]  PowerShell 7.4 // CyberDeckOS Virtual Shell',
-        '  [ STATUS ]  Online — Type "help" (neofetch, ip, dns <domain>, calc, radio, world, clear)',
-        ''
+        ' ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚══════╝  ╚═══╝  '
       ].join('\n');
-      const out = el('pre', { className: 'vd-term-out', text: WHD_BANNER });
+      const WHD_META = [
+        '[ USER   ]  whitehat',
+        '[ SYSTEM ]  CYBERDECKOS PROFESSIONAL (HARDENED KERNEL)',
+        '[ SHELL  ]  PowerShell 7.4 // CyberDeckOS Virtual Shell',
+        '[ STATUS ]  Online — Type "help" (neofetch, ip, dns <domain>, ai <q>, calc, radio, world, clear)'
+      ].join('\n');
+
+      const artPre = el('pre', { className: 'vd-term-banner', text: WHD_ART });
+      const bannerWrap = el('div', { className: 'vd-term-banner-wrap' }, [
+        artPre,
+        el('div', { className: 'vd-term-banner-handle', text: 'instagram.com/pinoyunknown' }),
+        el('pre', { className: 'vd-term-banner-meta', text: WHD_META })
+      ]);
+      const out = el('pre', { className: 'vd-term-log', text: '' });
+      const screen = el('div', { className: 'vd-shell-screen' }, [bannerWrap, out]);
+
+      // Exact pixel-accurate centered responsive auto-fit for WHITEHATDEV ASCII art (ZERO clipping & ZERO scrollbar at any width/font!)
+      const fitArtBanner = () => {
+        if (!bannerWrap.isConnected) return;
+        artPre.style.transform = 'none';
+        artPre.style.marginBottom = '0px';
+        const avail = bannerWrap.clientWidth - 4;
+        const natural = artPre.scrollWidth;
+        if (avail > 80 && natural > avail) {
+          const scale = avail / natural;
+          artPre.style.transformOrigin = 'top left';
+          artPre.style.transform = `scale(${scale.toFixed(4)})`;
+          artPre.style.marginBottom = `${-Math.ceil(artPre.offsetHeight * (1 - scale))}px`;
+        } else {
+          artPre.style.transformOrigin = 'top center';
+        }
+      };
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => fitArtBanner());
+        ro.observe(bannerWrap);
+      }
+      requestAnimationFrame(() => {
+        fitArtBanner();
+        setTimeout(fitArtBanner, 120);
+      });
+
       const inp = el('input', { className: 'vd-input', type: 'text', placeholder: '┌──F*ckTh3Syst3m(whitehat@CYBERDECKOS)-[~] └─$ Enter command...', autocomplete: 'off' });
       const print = (txt) => { out.textContent += txt + '\n'; out.scrollTop = out.scrollHeight; };
       const runCmd = async (raw) => {
@@ -475,7 +509,7 @@
         } else if (lc === 'aiapp') {
           openApp(APPS.find((x) => x.id === 'localai'));
           print('[OK] Launched Built-In Local AI.');
-        } else if (lc === 'clear') {
+        } else if (lc === 'clear' || lc === 'cls') {
           out.textContent = '';
         } else if (lc === 'date') {
           print(new Date().toString());
@@ -514,7 +548,7 @@
       const form = el('form', { className: 'vd-term-form', onSubmit: (e) => { e.preventDefault(); const v = inp.value; inp.value = ''; runCmd(v); } }, [
         inp, el('button', { type: 'submit', className: 'vd-btn vd-btn--ok', text: 'RUN' })
       ]);
-      body.appendChild(out);
+      body.appendChild(screen);
       body.appendChild(form);
       return;
     }
@@ -719,9 +753,12 @@
       return;
     }
 
-    const win = el('section', { id: `vd-win-${app.id}`, className: `vd-win${isMobile() ? ' is-max' : ''}` });
+    const win = el('section', { id: `vd-win-${app.id}`, className: `vd-win${app.kind === 'terminal' ? ' vd-win--terminal' : ''}${isMobile() ? ' is-max' : ''}` });
     if (!isMobile()) {
-      win.style.left = `${205 + (winCount % 4) * 28}px`;
+      const deskW = (document.getElementById('vd-desktop')?.clientWidth || window.innerWidth || 1280);
+      const maxLeft = Math.max(12, deskW - (app.kind === 'terminal' ? 752 : 712));
+      const prefLeft = 205 + (winCount % 4) * 28;
+      win.style.left = `${Math.min(prefLeft, maxLeft)}px`;
       win.style.top = `${16 + (winCount % 4) * 24}px`;
     }
     win.style.zIndex = String(++zTop);

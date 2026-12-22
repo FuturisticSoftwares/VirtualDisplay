@@ -299,7 +299,112 @@ html, body.vd-body {
 .vd-radio-row:hover, .vd-radio-row.is-active { background: rgba(46, 242, 164, 0.18); border-color: var(--vd-emerald); }
 
 /* App Internal Helpers */
-.vd-term-out { flex: 1; overflow: auto; background: #02050c; border: 1px solid rgba(56, 236, 255, 0.22); padding: 8px; font-size: 9.2px; line-height: 1.28; color: #a7f3d0; white-space: pre; margin: 0; }
+.vd-win--terminal {
+  width: min(740px, calc(100% - 24px));
+  height: min(470px, calc(100% - 24px));
+}
+.vd-win--terminal .vd-win__body {
+  overflow: hidden;
+  padding: 8px;
+  gap: 6px;
+}
+.vd-shell-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #02050c;
+  border: 1px solid rgba(56, 236, 255, 0.28);
+  border-radius: 4px;
+  padding: 8px 10px;
+  overflow: hidden;
+  gap: 4px;
+}
+.vd-term-banner-wrap {
+  flex: 0 0 auto;
+  width: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  border-bottom: 1px solid rgba(56, 236, 255, 0.16);
+  padding-bottom: 5px;
+}
+.vd-term-banner {
+  margin: 0 auto;
+  padding: 0;
+  width: max-content;
+  color: #dffcf0;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, "DejaVu Sans Mono", monospace;
+  font-size: clamp(5.5px, 1.15vw, 12px);
+  line-height: 1.08;
+  white-space: pre;
+  overflow: hidden;
+  transform-origin: top center;
+  text-shadow: 0 0 8px rgba(56, 236, 255, 0.35);
+}
+@supports (font-size: 1cqi) {
+  .vd-term-banner {
+    font-size: clamp(5.5px, 1.62cqi, 12.2px);
+  }
+}
+.vd-term-banner-meta {
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 10px;
+  line-height: 1.32;
+  color: #a7f3d0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.vd-term-banner-handle {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--vd-cyan);
+  margin: 3px 0 2px;
+}
+.vd-term-log {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 10.2px;
+  line-height: 1.36;
+  color: #a7f3d0;
+  scrollbar-width: none;
+}
+.vd-term-out {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #02050c;
+  border: 1px solid rgba(56, 236, 255, 0.22);
+  padding: 8px;
+  font-size: 9.8px;
+  line-height: 1.32;
+  color: #a7f3d0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  scrollbar-width: none;
+}
+@supports not (scrollbar-color: auto) {
+  .vd-term-log::-webkit-scrollbar,
+  .vd-term-out::-webkit-scrollbar,
+  .vd-shell-screen::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+.vd-term-log::-webkit-scrollbar,
+.vd-term-out::-webkit-scrollbar {
+  display: none;
+}
 .vd-term-form { display: flex; gap: 6px; }
 .vd-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .vd-calc-btn { padding: 10px; font-size: 13px; font-weight: 700; }
