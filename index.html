@@ -2,24 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:8765 https://api.github.com; frame-src 'self' http://127.0.0.1:8765 https://spoofingbrowser.vercel.app https://pinoyunknown.github.io; base-uri 'self'; form-action 'self';" />
-  <title>CyberDeckOS // Virtual Screen Display v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://images.data.gov.sg; media-src 'self' blob: https: http:; connect-src 'self' http://127.0.0.1:8765 https://api.github.com https://de1.api.radio-browser.info https://fi1.api.radio-browser.info https://at1.api.radio-browser.info https://dns.google https://ipwho.is https://api.data.gov.sg; frame-src 'self' http://127.0.0.1:8765 https://futuristicsoftwares.github.io https://spoofingbrowser.vercel.app https://pinoyunknown.github.io; base-uri 'self'; form-action 'self';" />
+  <title>CyberDeckOS // Virtual Screen Display v2.0</title>
   <link rel="stylesheet" href="src/virtual-display.css" />
 </head>
 <body class="vd-body">
-  <!-- Optional Animated Linux Boot Sequence Overlay -->
+  <!-- Fast Snappy Animated Boot Overlay -->
   <div id="vd-boot" class="vd-boot" role="status" aria-live="polite">
     <div class="vd-boot__box">
-      <div class="vd-boot__title">CYBERDECK OS // VIRTUAL SCREEN DISPLAY v1.0</div>
-      <div class="vd-boot__sub">FUTURISTICSOFTWARES // TEAM WHITE HAT // BOOTING MONITOR-01</div>
+      <div class="vd-boot__title">CYBERDECK OS // VIRTUAL SCREEN DISPLAY v2.0</div>
+      <div class="vd-boot__sub">FUTURISTICSOFTWARES // TEAM WHITE HAT // CROSS-DEVICE MONITOR-01</div>
       <pre id="vd-boot-log" class="vd-boot__log"></pre>
       <div class="vd-boot__bar"><div id="vd-boot-fill" class="vd-boot__fill"></div></div>
-      <button id="vd-boot-skip" type="button" class="vd-btn">ENTER DESKTOP NOW ▸</button>
+      <button id="vd-boot-skip" type="button" class="vd-btn vd-btn--ok">ENTER DESKTOP NOW ▸</button>
     </div>
   </div>
 
-  <!-- Custom Wallpaper / Video Layer -->
+  <!-- Custom Wallpaper / Looping Video Layer -->
   <div id="vd-bg-layer" class="vd-bg-layer">
     <video id="vd-bg-video" class="vd-bg-media is-hidden" autoplay loop muted playsinline></video>
     <img id="vd-bg-img" class="vd-bg-media is-hidden" alt="" />
@@ -27,9 +27,10 @@
 
   <div id="vd-viewport" class="vd-viewport">
     <header class="vd-topbar">
-      <span class="vd-brand">◈ CYBERDECK OS // VIRTUAL SCREEN DISPLAY</span>
+      <span class="vd-brand">◈ CYBERDECK OS // VIRTUAL DISPLAY v2.0</span>
       <div class="vd-top-actions">
-        <button id="vd-open-world" type="button" class="vd-btn vd-btn--ok">WORLD 3D</button>
+        <button id="vd-open-world" type="button" class="vd-btn vd-btn--ok">◎ WORLD 3D</button>
+        <button id="vd-radio-toggle" type="button" class="vd-btn vd-btn--cyan">📻 WEB RADIO</button>
         <label class="vd-btn" for="vd-bg-input">BG MEDIA</label>
         <input id="vd-bg-input" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" class="is-hidden" />
         <select id="vd-res-select" class="vd-select" aria-label="Display resolution">
@@ -39,8 +40,9 @@
           <option value="1366x768">1366x768</option>
           <option value="1280x720">1280x720</option>
         </select>
-        <button id="vd-tile-btn" type="button" class="vd-btn">TILE</button>
-        <button id="vd-full-btn" type="button" class="vd-btn">FULLSCREEN</button>
+        <button id="vd-tile-btn" type="button" class="vd-btn vd-hide-sm">TILE</button>
+        <button id="vd-conky-toggle" type="button" class="vd-btn">CONKY</button>
+        <button id="vd-full-btn" type="button" class="vd-btn">⛶ FULL</button>
       </div>
     </header>
 
@@ -51,23 +53,61 @@
       <!-- Window Layer -->
       <div id="vd-windows" class="vd-windows"></div>
 
+      <!-- Start Menu Popup -->
+      <div id="vd-start-menu" class="vd-start-menu is-hidden" role="menu" aria-label="CyberDeckOS Application Launcher"></div>
+
+      <!-- Collapsible / Expandable Lower-Third International Web Radio Stream HUD (SpoofingBrowser Style!) -->
+      <section id="vd-radio-hud" class="vd-radio-hud is-dock-hidden" aria-label="Live International Web Radio Stream">
+        <div class="vd-radio-bar">
+          <div class="vd-radio-top">
+            <div class="vd-radio-meta">
+              <div class="vd-radio-kicker">
+                <span>📻 LIVE INTERNATIONAL WEB RADIO STREAM</span>
+                <span id="vd-radio-pill" class="vd-radio-pill">○ STANDBY</span>
+              </div>
+              <div id="vd-radio-now" class="vd-radio-now">Wish 107.5 FM Manila</div>
+              <div id="vd-radio-sub" class="vd-radio-sub">Philippines · MP3 128k · READY</div>
+            </div>
+            <div class="vd-radio-ctrls">
+              <button id="vd-radio-prev" type="button" class="vd-btn" title="Previous Station">⏮</button>
+              <button id="vd-radio-play" type="button" class="vd-btn vd-btn--ok" title="Play / Pause">▶ PLAY</button>
+              <button id="vd-radio-next" type="button" class="vd-btn" title="Next Station">⏭</button>
+              <button id="vd-radio-stop" type="button" class="vd-btn vd-btn--danger" title="Stop">⏹</button>
+              <button id="vd-radio-expand" type="button" class="vd-btn vd-btn--cyan">▴ STATIONS</button>
+              <button id="vd-radio-hide" type="button" class="vd-btn" title="Hide Radio HUD">×</button>
+            </div>
+          </div>
+        </div>
+        <div id="vd-radio-drawer" class="vd-radio-drawer">
+          <div class="vd-radio-drawer-in">
+            <div id="vd-radio-chips" class="vd-radio-chips"></div>
+            <div class="vd-radio-search-row">
+              <input id="vd-radio-search" type="search" class="vd-input" placeholder="Search global FM/AM station, country, or genre..." />
+              <button id="vd-radio-search-go" type="button" class="vd-btn vd-btn--ok">FIND</button>
+            </div>
+            <div id="vd-radio-list" class="vd-radio-list"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- Conky-Style Right-Side Live Telemetry HUD -->
-      <aside class="vd-conky" aria-label="Conky System Telemetry">
+      <aside id="vd-conky" class="vd-conky" aria-label="Conky System Telemetry">
         <div id="vd-clock" class="vd-conky__clock">--:--:--</div>
         <div id="vd-date" class="vd-conky__date">----.--.-- // UTC</div>
-        <div class="vd-conky__sec">SYSTEM // CYBERDECK OS</div>
+        <div class="vd-conky__sec">SYSTEM // CYBERDECK OS v2.2</div>
         <div class="vd-conky__row"><span>HOST</span><span id="vd-host">CYBERDECKOS</span></div>
         <div class="vd-conky__row"><span>DISPLAY</span><span id="vd-res-readout">AUTO</span></div>
         <div class="vd-conky__row"><span>UPTIME</span><span id="vd-uptime">0m 00s</span></div>
+        <div class="vd-conky__row"><span>FPS</span><span id="vd-fps">60 FPS</span></div>
         <div class="vd-conky__sec">PROCESSOR &amp; MEMORY</div>
         <div class="vd-conky__row"><span>CORES</span><span id="vd-cores">--</span></div>
         <div class="vd-conky__bar"><div id="vd-cpu-bar" class="vd-conky__fill"></div></div>
         <div class="vd-conky__row"><span>MEMORY</span><span id="vd-mem-val">OPTIMAL</span></div>
         <div class="vd-conky__bar"><div id="vd-mem-bar" class="vd-conky__fill vd-conky__fill--ok"></div></div>
-        <div class="vd-conky__sec">NETWORK &amp; ORBITAL</div>
+        <div class="vd-conky__sec">NETWORK &amp; MEDIA</div>
         <div class="vd-conky__row"><span>STATUS</span><span id="vd-net">ONLINE</span></div>
-        <div class="vd-conky__row"><span>WORLD 3D</span><span>127.0.0.1:8765</span></div>
-        <div class="vd-conky__row"><span>REPO</span><span>FuturisticSoftwares</span></div>
+        <div class="vd-conky__row"><span>RADIO</span><span id="vd-radio-stat">STANDBY</span></div>
+        <div class="vd-conky__row"><span>WORLD 3D</span><span id="vd-world-stat">READY</span></div>
       </aside>
     </main>
 
@@ -77,7 +117,7 @@
         <div id="vd-task-list" class="vd-task-list"></div>
       </div>
       <div class="vd-taskbar__right">
-        <label class="vd-tray-pill">VOL <input id="vd-vol" type="range" min="0" max="100" value="80" /></label>
+        <label class="vd-tray-pill vd-hide-sm">VOL <input id="vd-vol" type="range" min="0" max="100" value="75" /></label>
         <span id="vd-wifi-pill" class="vd-tray-pill vd-tray-pill--ok">NET LIVE</span>
         <span id="vd-tray-time" class="vd-tray-pill">--:--:--</span>
       </div>
