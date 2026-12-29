@@ -460,11 +460,46 @@ html, body.vd-body {
 .vd-tray-pill { font-size: 10.5px; color: #9dd9f0; padding: 3px 6px; border: 1px solid rgba(56, 236, 255, 0.25); border-radius: 4px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .vd-tray-pill--ok { color: var(--vd-emerald); border-color: rgba(106, 255, 156, 0.4); }
 
+.vd-conky-mobile-bar { display: none; }
+.vd-conky-mclose { display: none; padding: 2px 6px; font-size: 9px; }
+.vd-icon__ver { font-size: 8.5px; color: var(--vd-emerald); opacity: 0.88; font-weight: 700; }
+
 /* Mobile & Tablet Responsive Adaptation */
 @media (max-width: 768px) {
   .vd-hide-sm { display: none !important; }
+  .vd-conky-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    background: rgba(3, 10, 22, 0.94);
+    border: 1px solid var(--vd-cyan);
+    border-left: 2px solid var(--vd-emerald);
+    color: #e2f8ff;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
   .vd-conky { display: none; }
-  .vd-conky.is-mobile-shown { display: block; width: calc(100% - 16px); left: 8px; right: 8px; top: 8px; pointer-events: auto; }
+  .vd-conky.is-mobile-shown {
+    display: block;
+    position: absolute;
+    width: calc(100% - 16px);
+    left: 8px;
+    right: 8px;
+    top: 38px;
+    max-height: calc(100% - 48px);
+    overflow-y: auto;
+    pointer-events: auto;
+    z-index: 80;
+    background: rgba(3, 10, 22, 0.98);
+    border: 1px solid var(--vd-cyan);
+  }
+  .vd-conky.is-mobile-shown .vd-conky-mclose { display: inline-flex; }
   .vd-icons { width: 100%; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
   .vd-win {
     left: 4px !important;

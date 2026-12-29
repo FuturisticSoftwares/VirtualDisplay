@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob: https: http:; connect-src 'self' http://127.0.0.1:* http://localhost:* https://api.github.com https://de1.api.radio-browser.info https://fi1.api.radio-browser.info https://at1.api.radio-browser.info https://dns.google https://ipwho.is https://api.data.gov.sg https://cwwp2.dot.ca.gov https://tie.digitraffic.fi; frame-src 'self' http://127.0.0.1:* http://localhost:* https: http:; base-uri 'self'; form-action 'self';" />
-  <title>CyberDeckOS v3.2.0 NEON APEX // Virtual Screen Display + CyberBrowser</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob: https: http:; connect-src 'self' http://127.0.0.1:* http://localhost:* https://api.github.com https://en.wikipedia.org https://hn.algolia.com https://de1.api.radio-browser.info https://fi1.api.radio-browser.info https://at1.api.radio-browser.info https://dns.google https://ipwho.is https://api.data.gov.sg https://cwwp2.dot.ca.gov https://tie.digitraffic.fi; frame-src 'self' http://127.0.0.1:* http://localhost:* https: http:; base-uri 'self'; form-action 'self';" />
+  <title>CyberDeckOS v3.1.8 NEON APEX // Virtual Screen Display v3.7.0 + CyberBrowser v3.3</title>
   <link rel="stylesheet" href="src/virtual-display.css" />
 </head>
 <body class="vd-body" data-vd-theme="neon-apex" data-vd-trans="android">
   <!-- Fast Snappy Animated Boot Overlay -->
   <div id="vd-boot" class="vd-boot" role="status" aria-live="polite">
     <div class="vd-boot__box">
-      <div class="vd-boot__title">CYBERDECK OS v3.1.0 NEON APEX // VIRTUAL SCREEN DISPLAY</div>
-      <div class="vd-boot__sub">FUTURISTICSOFTWARES // TEAM WHITE HAT // MONITOR-01 • 20 INTEGRATED TOOLS</div>
+      <div class="vd-boot__title">CYBERDECK OS v3.1.8 NEON APEX // VIRTUAL DISPLAY v3.7.0</div>
+      <div class="vd-boot__sub">FUTURISTICSOFTWARES // TEAM WHITE HAT // MONITOR-01 • 24 UP-TO-DATE INTEGRATED TOOLS</div>
       <pre id="vd-boot-log" class="vd-boot__log"></pre>
       <div class="vd-boot__bar"><div id="vd-boot-fill" class="vd-boot__fill"></div></div>
       <button id="vd-boot-skip" type="button" class="vd-btn vd-btn--ok">ENTER DESKTOP NOW ▸</button>
@@ -27,9 +27,11 @@
 
   <div id="vd-viewport" class="vd-viewport">
     <header class="vd-topbar">
-      <span class="vd-brand">◈ CYBERDECK OS v3.2 NEON APEX // VIRTUAL DISPLAY</span>
+      <span class="vd-brand">◈ CYBERDECK OS v3.1.8 // V-DISPLAY v3.7 • ALL UP-TO-DATE</span>
       <div class="vd-top-actions">
-        <button id="vd-open-browser" type="button" class="vd-btn vd-btn--ok">🌐 BROWSER</button>
+        <button id="vd-open-browser" type="button" class="vd-btn vd-btn--ok">🌐 BROWSER v3.3</button>
+        <button id="vd-open-cctv" type="button" class="vd-btn vd-btn--ok">◉ CCTV v3.2</button>
+        <button id="vd-open-anon" type="button" class="vd-btn vd-btn--cyan">🕶 ANON v3.8</button>
         <button id="vd-open-world" type="button" class="vd-btn vd-btn--ok">◎ WORLD 3D</button>
         <button id="vd-open-audit" type="button" class="vd-btn vd-btn--cyan">⌖ AUDIT</button>
         <button id="vd-open-ctrl" type="button" class="vd-btn">⚙ CTRL</button>
@@ -101,11 +103,19 @@
         </div>
       </section>
 
-      <!-- Conky-Style Right-Side Live Telemetry HUD -->
-      <aside id="vd-conky" class="vd-conky" aria-label="Conky System Telemetry">
+      <!-- Conky-Style Right-Side Live Telemetry HUD (Desktop & Mobile WebView Compatible) -->
+      <button id="vd-conky-mobile-bar" type="button" class="vd-conky-mobile-bar" title="Tap to open Full CyberConky v3.5.2 Telemetry HUD">
+        <span id="vd-conky-mobile-txt">CYBERCONKY v3.5.2 // SYNCING...</span>
+        <span style="color:#6aff9c;">HUD ▾</span>
+      </button>
+      <aside id="vd-conky" class="vd-conky" aria-label="CyberConky v3.5.2 System Telemetry">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:9px;font-weight:800;color:#6aff9c;letter-spacing:1px;">CYBERCONKY v3.5.2</span>
+          <button id="vd-conky-mclose" type="button" class="vd-btn vd-btn--danger vd-conky-mclose">× CLOSE</button>
+        </div>
         <div id="vd-clock" class="vd-conky__clock">--:--:--</div>
         <div id="vd-date" class="vd-conky__date">----.--.-- // UTC</div>
-        <div class="vd-conky__sec">SYSTEM // CYBERDECK OS v3.1</div>
+        <div class="vd-conky__sec">SYSTEM // CYBERDECK OS v3.1.8</div>
         <div class="vd-conky__row"><span>HOST</span><span id="vd-host">CYBERDECKOS</span></div>
         <div class="vd-conky__row"><span>DISPLAY</span><span id="vd-res-readout">AUTO</span></div>
         <div class="vd-conky__row"><span>UPTIME</span><span id="vd-uptime">0m 00s</span></div>

@@ -389,30 +389,30 @@
     window.location.reload();
   };
   const APPS = [
-    { id: 'browser', label: 'CyberBrowser', icon: '🌐', kind: 'browser' },
-    { id: 'cctv', label: 'Cyber CCTV', icon: '◉', kind: 'cctv' },
-    { id: 'anon', label: 'Anon Shield', icon: '🕶', kind: 'anon' },
-    { id: 'leakcheck', label: 'My Leak Check', icon: '🔍', kind: 'leakcheck' },
-    { id: 'world', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
-    { id: 'audit', label: 'CyberAudit Studio', icon: '⌖', kind: 'audit' },
-    { id: 'antiddos', label: 'CyberShield DDoS', icon: '🛡', kind: 'antiddos' },
-    { id: 'dfir', label: 'DFIR Case Lab', icon: '⚖', kind: 'dfir' },
-    { id: 'trace', label: 'CyberTrace OSINT', icon: '⊕', kind: 'trace' },
-    { id: 'proxychains', label: 'ProxyChains-NG', icon: '⛓', kind: 'proxychains' },
-    { id: 'vpn', label: 'VPN / WireGuard', icon: '🔐', kind: 'vpn' },
-    { id: 'localai', label: 'Local Ollama AI', icon: '★', kind: 'localai' },
-    { id: 'terminal', label: 'CyberShell', icon: '>_', kind: 'terminal' },
-    { id: 'control', label: 'Control Center', icon: '⚙', kind: 'control' },
-    { id: 'manual', label: 'Field Manual', icon: '▤', kind: 'manual' },
-    { id: 'radio', label: 'Intl WebRadio', icon: '📻', kind: 'radio' },
-    { id: 'netscan', label: 'Net Scanner', icon: '⚡', kind: 'netscan' },
-    { id: 'notes', label: 'CyberPad', icon: '✎', kind: 'notes' },
-    { id: 'calc', label: 'Sci-Calc', icon: '∑', kind: 'calc' },
-    { id: 'keyboard', label: 'RGB Keyboard', icon: '⌨', kind: 'keyboard' },
-    { id: 'sysmon', label: 'SysMon HUD', icon: '∿', kind: 'sysmon' },
-    { id: 'spoofing', label: 'SpoofingBrowser', icon: '◈', kind: 'iframe', url: 'https://spoofingbrowser.vercel.app/' },
-    { id: 'portal', label: 'PinoyUnknown', icon: '✦', kind: 'iframe', url: 'https://pinoyunknown.github.io/' },
-    { id: 'updater', label: 'GitHub Sync', icon: '↻', kind: 'updater' }
+    { id: 'browser', ver: 'v3.3', label: 'CyberBrowser', icon: '🌐', kind: 'browser' },
+    { id: 'cctv', ver: 'v3.2', label: 'Cyber CCTV', icon: '◉', kind: 'cctv' },
+    { id: 'anon', ver: 'v3.8', label: 'Anon Shield', icon: '🕶', kind: 'anon' },
+    { id: 'leakcheck', ver: 'v3.4', label: 'My Leak Check', icon: '🔍', kind: 'leakcheck' },
+    { id: 'world', ver: 'v9.8', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
+    { id: 'audit', ver: 'v3.2', label: 'CyberAudit Studio', icon: '⌖', kind: 'audit' },
+    { id: 'antiddos', ver: 'v3.2', label: 'CyberShield DDoS', icon: '🛡', kind: 'antiddos' },
+    { id: 'dfir', ver: 'v3.3', label: 'DFIR Case Lab', icon: '⚖', kind: 'dfir' },
+    { id: 'trace', ver: 'v3.1', label: 'CyberTrace OSINT', icon: '⊕', kind: 'trace' },
+    { id: 'proxychains', ver: 'v3.1', label: 'ProxyChains-NG', icon: '⛓', kind: 'proxychains' },
+    { id: 'vpn', ver: 'v1.3', label: 'VPN / WireGuard', icon: '🔐', kind: 'vpn' },
+    { id: 'localai', ver: 'v3.1', label: 'Local Ollama AI', icon: '★', kind: 'localai' },
+    { id: 'terminal', ver: 'v3.2', label: 'CyberShell', icon: '>_', kind: 'terminal' },
+    { id: 'control', ver: 'v3.2', label: 'Control Center', icon: '⚙', kind: 'control' },
+    { id: 'manual', ver: 'v3.1', label: 'Field Manual', icon: '▤', kind: 'manual' },
+    { id: 'radio', ver: 'v3.1', label: 'Intl WebRadio', icon: '📻', kind: 'radio' },
+    { id: 'netscan', ver: 'v3.1', label: 'Net Scanner', icon: '⚡', kind: 'netscan' },
+    { id: 'notes', ver: 'v3.1', label: 'CyberPad', icon: '✎', kind: 'notes' },
+    { id: 'calc', ver: 'v3.1', label: 'Sci-Calc', icon: '∑', kind: 'calc' },
+    { id: 'keyboard', ver: 'v3.1', label: 'RGB Keyboard', icon: '⌨', kind: 'keyboard' },
+    { id: 'sysmon', ver: 'v3.5', label: 'SysMon HUD', icon: '∿', kind: 'sysmon' },
+    { id: 'spoofing', ver: 'v3.1', label: 'SpoofingBrowser', icon: '◈', kind: 'iframe', url: 'https://spoofingbrowser.vercel.app/' },
+    { id: 'portal', ver: 'v3.1', label: 'PinoyUnknown', icon: '✦', kind: 'iframe', url: 'https://pinoyunknown.github.io/' },
+    { id: 'updater', ver: 'v3.2', label: 'GitHub Sync', icon: '↻', kind: 'updater' }
   ];
 
   async function askBuiltInOllama(promptText) {
@@ -1161,51 +1161,75 @@
 
     if (app.kind === 'cctv') {
       const GLOBAL_VD_CAMS = [
-        { name: 'Norway · Live MJPEG Street', reg: 'EUROPE · NO', url: 'http://77.222.181.11:8080/mjpg/video.mjpg', live: true },
-        { name: 'USA · Live MJPEG Public Cam', reg: 'AMERICAS · US', url: 'http://204.106.237.68:88/mjpg/1/video.mjpg', live: true },
+        { name: 'Japan · Tokyo / Kanto Live Feed (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_b03_0000.jpg', live: false },
         { name: 'Philippines · DOST-PAGASA Animated Radar', reg: 'ASIA · PH', url: 'https://src.meteopilipinas.gov.ph/repo/mtsat-colored/24hour/latest-him-colored.gif', live: true },
-        { name: 'Australia · Sydney Harbour Bridge IP', reg: 'ASIA · AU', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/sydney_harbour_bridge.jpeg', live: false },
-        { name: 'Hong Kong · Kowloon Nathan Rd IP', reg: 'ASIA · HK', url: 'https://tdcctv.data.one.gov.hk/K107F.JPG', live: false },
-        { name: 'Hong Kong · Tsing Ma Bridge IP', reg: 'ASIA · HK', url: 'https://tdcctv.data.one.gov.hk/TC551F.JPG', live: false },
-        { name: 'USA Seattle · I-5 Express Lanes IP', reg: 'AMERICAS · US', url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg', live: false },
+        { name: 'Hong Kong · Kowloon Nathan Rd Traffic', reg: 'ASIA · HK', url: 'https://tdcctv.data.one.gov.hk/K107F.JPG', live: false },
+        { name: 'Australia · Sydney Harbour Bridge Traffic', reg: 'ASIA · AU', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/sydney_harbour_bridge.jpeg', live: false },
+        { name: 'USA Seattle · I-5 Express Lanes Traffic', reg: 'AMERICAS · US', url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg', live: false },
+        { name: 'Japan · Mt. Fuji / Honshu True-Color (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_trm_0000.jpg', live: false },
+        { name: 'Japan · Osaka / Kansai IR Live (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_b13_0000.jpg', live: false },
+        { name: 'Japan · Nationwide Air-Mass Feed (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_arm_0000.jpg', live: false },
+        { name: 'Hong Kong · Tsing Ma Bridge Traffic', reg: 'ASIA · HK', url: 'https://tdcctv.data.one.gov.hk/TC551F.JPG', live: false },
+        { name: 'Hong Kong · Central Harbourfront Traffic', reg: 'ASIA · HK', url: 'https://tdcctv.data.one.gov.hk/H107F.JPG', live: false },
+        { name: 'Australia · Sydney Anzac Bridge Traffic', reg: 'ASIA · AU', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/anzac_bridge.jpeg', live: false },
+        { name: 'USA Seattle · SR-520 Bridge Traffic', reg: 'AMERICAS · US', url: 'https://images.wsdot.wa.gov/nw/520vc00317.jpg', live: false },
         { name: 'Space · JMA Himawari-9 Asia & PH', reg: 'SPACE · GEO', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg', live: false }
       ];
-      const status = el('div', { text: 'Streaming live global public CCTV (NO / US / PH / AU / HK / SG / Space)...' });
+      const status = el('div', { text: 'Streaming live global public & traffic CCTV v3.2 (JP / PH / HK / AU / US / SG / Space)...' });
       const grid = el('div', { className: 'vd-cctv-grid' });
+      const smoothRefs = [];
+      let pulseIv = 0;
       const loadCams = async () => {
-        status.textContent = 'Syncing global continuous MJPEG + Asia/World public cameras...';
+        status.textContent = 'Syncing Japan + Global Public & Traffic Monitoring Cameras (Smooth 8s Stream)...';
         const ts = Date.now();
         grid.textContent = '';
+        smoothRefs.length = 0;
         const visibleGlobal = VD_IS_VISITOR ? GLOBAL_VD_CAMS.slice(0, 6) : GLOBAL_VD_CAMS;
         visibleGlobal.forEach((c) => {
           const src = c.live ? c.url : `${c.url}?t=${ts}`;
+          const img = el('img', { src, alt: c.name, referrerpolicy: 'no-referrer', loading: 'eager' });
+          smoothRefs.push({ img, url: c.url, live: c.live });
           grid.appendChild(el('div', { className: 'vd-cctv-card' }, [
-            el('img', { src, alt: c.name, referrerpolicy: 'no-referrer', loading: 'eager' }),
-            el('span', { text: `${c.live ? '● LIVE' : '● IP'} · ${c.name}` })
+            img,
+            el('span', { text: `${c.live ? '● LIVE' : '● TRAFFIC'} · ${c.name}` })
           ]));
         });
         if (VD_IS_VISITOR) {
-          status.textContent = 'VISITOR CLEARANCE: 6 PUBLIC CAMERAS UNLOCKED (ADMIN REQUIRED FOR FULL MATRIX)';
+          status.textContent = 'CYBER CCTV v3.2 // VISITOR CLEARANCE: 6 PUBLIC CAMERAS UNLOCKED (ADMIN REQUIRED FOR FULL MATRIX)';
           grid.appendChild(el('div', { className: 'vd-card', style: 'grid-column:1/-1;border-color:#ffb648;color:#ffd082;' }, [
-            el('strong', { text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 90+ CAMERAS)' }),
-            el('span', { text: 'Authenticate with Administrator Clearance to unlock the full Global CCTV Matrix.' })
+            el('strong', { text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 100+ CAMERAS)' }),
+            el('span', { text: 'Authenticate with Administrator Clearance to unlock the full Global & Japan/SG Traffic CCTV Matrix.' })
           ]));
-          return;
+        } else {
+          try {
+            const d = await fetch('https://api.data.gov.sg/v1/transport/traffic-images').then((r) => r.json());
+            const cams = (d?.items?.[0]?.cameras || []).slice(0, 18);
+            cams.forEach((c) => {
+              if (!c.image || !c.image.startsWith('https://images.data.gov.sg/')) return;
+              const img = el('img', { src: c.image, alt: `Singapore LTA Traffic Cam ${c.camera_id}`, referrerpolicy: 'no-referrer', loading: 'lazy' });
+              smoothRefs.push({ img, url: c.image, live: false });
+              grid.appendChild(el('div', { className: 'vd-cctv-card' }, [
+                img,
+                el('span', { text: `● SG TRAFFIC · LTA #${c.camera_id}` })
+              ]));
+            });
+            status.textContent = `CYBER CCTV v3.2 LIVE (${GLOBAL_VD_CAMS.length + cams.length} smooth streams: JP / PH / HK / AU / US / SG Traffic / Space)`;
+          } catch (_e) {
+            status.textContent = `CYBER CCTV v3.2 LIVE (${GLOBAL_VD_CAMS.length} Japan & Global public traffic streams)`;
+          }
         }
-        try {
-          const d = await fetch('https://api.data.gov.sg/v1/transport/traffic-images').then((r) => r.json());
-          const cams = (d?.items?.[0]?.cameras || []).slice(0, 4);
-          cams.forEach((c) => {
-            if (!c.image || !c.image.startsWith('https://images.data.gov.sg/')) return;
-            grid.appendChild(el('div', { className: 'vd-cctv-card' }, [
-              el('img', { src: c.image, alt: `Singapore Cam ${c.camera_id}`, referrerpolicy: 'no-referrer', loading: 'lazy' }),
-              el('span', { text: `● ASIA · SG LTA #${c.camera_id}` })
-            ]));
+        if (pulseIv) clearInterval(pulseIv);
+        pulseIv = setInterval(() => {
+          if (!document.body.contains(grid)) { clearInterval(pulseIv); pulseIv = 0; return; }
+          smoothRefs.slice(0, 16).forEach((ref) => {
+            if (ref.live) return;
+            const nextSrc = `${ref.url}${ref.url.includes('?') ? '&' : '?'}t=${Date.now()}`;
+            const pre = new Image();
+            pre.referrerPolicy = 'no-referrer';
+            pre.onload = () => { if (ref.img.isConnected) ref.img.src = nextSrc; };
+            pre.src = nextSrc;
           });
-          status.textContent = `LIVE GLOBAL CCTV ACTIVE (${GLOBAL_VD_CAMS.length + cams.length} simultaneous streams: NO / US / PH / AU / HK / SG / Space)`;
-        } catch (_e) {
-          status.textContent = `LIVE GLOBAL CCTV ACTIVE (${GLOBAL_VD_CAMS.length} continuous MJPEG & public streams)`;
-        }
+        }, 8000);
       };
       body.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
         status, el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '↻ REFRESH', onClick: loadCams })
@@ -1347,7 +1371,7 @@
       saveVdWorkspace();
     } });
     const bar = el('div', { className: 'vd-win__bar' }, [
-      el('span', { text: `${app.icon} ${app.label.toUpperCase()} // VIRTUAL APP` }),
+      el('span', { text: `${app.icon} ${app.label.toUpperCase()} ${app.ver || 'v3.1'} // VIRTUAL APP` }),
       el('div', { className: 'vd-win__ctrls' }, [minBtn, maxBtn, closeBtn])
     ]);
     const body = el('div', { className: 'vd-win__body' });
@@ -1394,7 +1418,8 @@
     APPS.filter((a) => !term || a.label.toLowerCase().includes(term) || a.id.includes(term)).forEach((app) => {
       startItemsHost.appendChild(el('button', { type: 'button', className: 'vd-start-item', onClick: () => openApp(app) }, [
         el('span', { text: app.icon }),
-        el('span', { text: app.label })
+        el('span', { text: app.label }),
+        el('span', { style: 'margin-left:auto;font-size:9px;color:#6aff9c;', text: app.ver || 'v3.1' })
       ]));
     });
   }
@@ -1407,7 +1432,8 @@
   APPS.forEach((app) => {
     iconsHost.appendChild(el('button', { type: 'button', className: 'vd-icon', onClick: () => openApp(app) }, [
       el('span', { className: 'vd-icon__glyph', text: app.icon }),
-      el('span', { text: app.label })
+      el('span', { text: app.label }),
+      el('span', { className: 'vd-icon__ver', text: app.ver || 'v3.1' })
     ]));
   });
 
@@ -1416,9 +1442,17 @@
     if (startMenu && !startMenu.classList.contains('is-hidden')) startSearch.focus();
   });
   document.getElementById('vd-open-browser')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'browser')));
+  document.getElementById('vd-open-cctv')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'cctv')));
+  document.getElementById('vd-open-anon')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'anon')));
   document.getElementById('vd-open-world')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'world')));
   document.getElementById('vd-open-audit')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'audit')));
   document.getElementById('vd-open-ctrl')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'control')));
+  document.getElementById('vd-conky-mobile-bar')?.addEventListener('click', () => {
+    conkyEl?.classList.toggle('is-mobile-shown');
+  });
+  document.getElementById('vd-conky-mclose')?.addEventListener('click', () => {
+    conkyEl?.classList.remove('is-mobile-shown');
+  });
   document.getElementById('vd-theme-select')?.addEventListener('change', (e) => {
     document.body.dataset.vdTheme = e.target.value;
   });
@@ -1505,6 +1539,12 @@
     document.getElementById('vd-uptime').textContent = `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s`;
     document.getElementById('vd-cores').textContent = `${navigator.hardwareConcurrency || 4} CORES`;
     document.getElementById('vd-net').textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+    const mobTxt = document.getElementById('vd-conky-mobile-txt');
+    if (mobTxt) {
+      mobTxt.textContent = vdAnon.active
+        ? `CONKY v3.5.2 • ${loc} • 🛡 ${vdAnon.profileId} (${vdAnon.maskedIp})`
+        : `CONKY v3.5.2 • ${loc} • ${navigator.hardwareConcurrency || 4}C • ${navigator.onLine ? 'ONLINE' : 'OFFLINE'}`;
+    }
   }
   tick();
   setInterval(tick, 1000);
