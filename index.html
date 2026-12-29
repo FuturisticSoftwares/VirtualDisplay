@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob: https: http:; connect-src 'self' http://127.0.0.1:* http://localhost:* https://api.github.com https://de1.api.radio-browser.info https://fi1.api.radio-browser.info https://at1.api.radio-browser.info https://dns.google https://ipwho.is https://api.data.gov.sg https://cwwp2.dot.ca.gov https://tie.digitraffic.fi; frame-src 'self' http://127.0.0.1:* http://localhost:* https://futuristicsoftwares.github.io https://spoofingbrowser.vercel.app https://pinoyunknown.github.io; base-uri 'self'; form-action 'self';" />
-  <title>CyberDeckOS // Virtual Screen Display v2.2</title>
+  <title>CyberDeckOS v3.1.0 NEON APEX // Virtual Screen Display</title>
   <link rel="stylesheet" href="src/virtual-display.css" />
 </head>
-<body class="vd-body">
+<body class="vd-body" data-vd-theme="neon-apex" data-vd-trans="android">
   <!-- Fast Snappy Animated Boot Overlay -->
   <div id="vd-boot" class="vd-boot" role="status" aria-live="polite">
     <div class="vd-boot__box">
-      <div class="vd-boot__title">CYBERDECK OS // VIRTUAL SCREEN DISPLAY v2.2</div>
-      <div class="vd-boot__sub">FUTURISTICSOFTWARES // TEAM WHITE HAT // CROSS-DEVICE MONITOR-01</div>
+      <div class="vd-boot__title">CYBERDECK OS v3.1.0 NEON APEX // VIRTUAL SCREEN DISPLAY</div>
+      <div class="vd-boot__sub">FUTURISTICSOFTWARES // TEAM WHITE HAT // MONITOR-01 • 20 INTEGRATED TOOLS</div>
       <pre id="vd-boot-log" class="vd-boot__log"></pre>
       <div class="vd-boot__bar"><div id="vd-boot-fill" class="vd-boot__fill"></div></div>
       <button id="vd-boot-skip" type="button" class="vd-btn vd-btn--ok">ENTER DESKTOP NOW ▸</button>
@@ -27,12 +27,22 @@
 
   <div id="vd-viewport" class="vd-viewport">
     <header class="vd-topbar">
-      <span class="vd-brand">◈ CYBERDECK OS // VIRTUAL DISPLAY v2.2</span>
+      <span class="vd-brand">◈ CYBERDECK OS v3.1 NEON APEX // VIRTUAL DISPLAY</span>
       <div class="vd-top-actions">
         <button id="vd-open-world" type="button" class="vd-btn vd-btn--ok">◎ WORLD 3D</button>
-        <button id="vd-radio-toggle" type="button" class="vd-btn vd-btn--cyan">📻 WEB RADIO</button>
-        <label class="vd-btn" for="vd-bg-input">BG MEDIA</label>
-        <input id="vd-bg-input" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" class="is-hidden" />
+        <button id="vd-open-audit" type="button" class="vd-btn vd-btn--cyan">⌖ AUDIT</button>
+        <button id="vd-open-ctrl" type="button" class="vd-btn">⚙ CTRL</button>
+        <button id="vd-radio-toggle" type="button" class="vd-btn vd-btn--cyan">📻 RADIO</button>
+        <select id="vd-theme-select" class="vd-select" aria-label="Live CyberDeck Theme">
+          <option value="neon-apex">THEME: NEON APEX</option>
+          <option value="cyber-neon">THEME: CYBERNEON</option>
+          <option value="hacker">THEME: HACKER TERM</option>
+          <option value="synthwave">THEME: SYNTHWAVE</option>
+          <option value="orbital">THEME: ORBITAL</option>
+          <option value="stealth">THEME: STEALTH</option>
+        </select>
+        <label class="vd-btn" for="vd-bg-input">BG</label>
+        <input id="vd-bg-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" class="is-hidden" />
         <select id="vd-res-select" class="vd-select" aria-label="Display resolution">
           <option value="auto">RES: AUTO</option>
           <option value="1920x1080">1920x1080</option>
@@ -94,7 +104,7 @@
       <aside id="vd-conky" class="vd-conky" aria-label="Conky System Telemetry">
         <div id="vd-clock" class="vd-conky__clock">--:--:--</div>
         <div id="vd-date" class="vd-conky__date">----.--.-- // UTC</div>
-        <div class="vd-conky__sec">SYSTEM // CYBERDECK OS v2.2</div>
+        <div class="vd-conky__sec">SYSTEM // CYBERDECK OS v3.1</div>
         <div class="vd-conky__row"><span>HOST</span><span id="vd-host">CYBERDECKOS</span></div>
         <div class="vd-conky__row"><span>DISPLAY</span><span id="vd-res-readout">AUTO</span></div>
         <div class="vd-conky__row"><span>UPTIME</span><span id="vd-uptime">0m 00s</span></div>

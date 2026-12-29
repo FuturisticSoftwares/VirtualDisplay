@@ -35,14 +35,15 @@
     return n;
   };
 
-  /* ── 1. Fast Snappy Boot Sequence ─────────────────────────────── */
+  /* ── 1. Fast Snappy Boot Sequence (v3.1.0 NEON APEX) ────────────── */
   const BOOT_LINES = [
-    '[  0.000] CyberDeckOS PROFESSIONAL v2.2 // Virtual Display Monitor-01',
-    '[  0.140] Detecting device profile (Desktop / Mobile / WebOS / Linux)... [OK]',
-    '[  0.290] Mounting holographic app compositor & touch window manager... [OK]',
-    '[  0.450] Starting Lower-Third International Web Radio Stream HUD... [OK]',
-    '[  0.610] Initializing CyberShell, Net Scanner, Public CCTV & CyberWorld 3D... [OK]',
-    '[  0.780] CyberDeckOS Virtual Screen Display READY.'
+    '[  0.000] CyberDeckOS PROFESSIONAL v3.1.0 NEON APEX // Virtual Display Monitor-01',
+    '[  0.110] Initializing AndroidOS Smooth Window Compositor & 6 Live NEON Themes... [OK]',
+    '[  0.220] Arming CyberAudit Studio, CyberShield Anti-DDoS & CyberTrace OSINT... [OK]',
+    '[  0.340] Mounting ProxyChains-NG Studio, WireGuard/CloudWARP Hub & Control Center... [OK]',
+    '[  0.460] Starting Lower-Third International Web Radio Stream & Local Ollama AI... [OK]',
+    '[  0.580] Initializing CyberShell, Net Scanner, Public CCTV & CyberWorld 3D... [OK]',
+    '[  0.700] CyberDeckOS v3.1.0 NEON APEX Virtual Screen Display READY.'
   ];
   let bootDone = false;
   function finishBoot() {
@@ -319,15 +320,22 @@
       if (ws) ws.textContent = 'CLOUD LIVE';
     });
 
-  /* ── 5. All 13 Fast Native-Quality Built-In Virtual Apps ────────── */
+  /* ── 5. All 20 Fast Native-Quality Built-In Virtual Apps (v3.1.0 NEON APEX) ── */
   const APPS = [
     { id: 'world', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
-    { id: 'localai', label: 'Local AI', icon: '★', kind: 'localai' },
-    { id: 'radio', label: 'Intl WebRadio', icon: '📻', kind: 'radio' },
+    { id: 'audit', label: 'CyberAudit Studio', icon: '⌖', kind: 'audit' },
+    { id: 'antiddos', label: 'CyberShield DDoS', icon: '🛡', kind: 'antiddos' },
+    { id: 'trace', label: 'CyberTrace OSINT', icon: '⊕', kind: 'trace' },
+    { id: 'proxychains', label: 'ProxyChains-NG', icon: '⛓', kind: 'proxychains' },
+    { id: 'vpn', label: 'VPN / WireGuard', icon: '🔐', kind: 'vpn' },
+    { id: 'localai', label: 'Local Ollama AI', icon: '★', kind: 'localai' },
     { id: 'terminal', label: 'CyberShell', icon: '>_', kind: 'terminal' },
+    { id: 'control', label: 'Control Center', icon: '⚙', kind: 'control' },
+    { id: 'manual', label: 'Field Manual', icon: '▤', kind: 'manual' },
+    { id: 'radio', label: 'Intl WebRadio', icon: '📻', kind: 'radio' },
     { id: 'netscan', label: 'Net Scanner', icon: '⚡', kind: 'netscan' },
     { id: 'cctv', label: 'Public CCTV', icon: '◉', kind: 'cctv' },
-    { id: 'notes', label: 'CyberPad', icon: '▤', kind: 'notes' },
+    { id: 'notes', label: 'CyberPad', icon: '✎', kind: 'notes' },
     { id: 'calc', label: 'Sci-Calc', icon: '∑', kind: 'calc' },
     { id: 'keyboard', label: 'RGB Keyboard', icon: '⌨', kind: 'keyboard' },
     { id: 'sysmon', label: 'SysMon HUD', icon: '∿', kind: 'sysmon' },
@@ -373,6 +381,200 @@
   });
 
   function buildAppContent(app, body) {
+    if (app.kind === 'audit') {
+      const inp = el('input', { className: 'vd-input', type: 'text', value: 'https://futuristicsoftwares.github.io', placeholder: 'Authorized domain or URL...' });
+      const out = el('pre', { className: 'vd-term-out', text: '32 CYBERAUDIT STUDIO v3.1 // AUTHORIZED WEB SECURITY & NETWORK ANALYZER\nClick PASSIVE AUDIT for live DNS/SPF/GeoIP/ASN inspection or CLI SUITE for Nmap/Nikto/Gobuster/ZAP/Burp commands.' });
+      const runPassive = async () => {
+        const raw = inp.value.trim() || 'futuristicsoftwares.github.io';
+        const host = raw.replace(/^https?:\/\//i, '').split('/')[0].split(':')[0];
+        out.textContent = `[CYBERAUDIT] Auditing ${host}...`;
+        try {
+          const [a, mx, txt] = await Promise.all([
+            fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=A`).then((r) => r.json()).catch(() => ({})),
+            fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=MX`).then((r) => r.json()).catch(() => ({})),
+            fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=TXT`).then((r) => r.json()).catch(() => ({}))
+          ]);
+          const ips = (a.Answer || []).filter((x) => x.type === 1).map((x) => x.data);
+          const lines = [
+            `=== CYBERAUDIT STUDIO REPORT: ${host} ===`,
+            `DNS A IPs  : ${ips.join(', ') || 'None'}`,
+            `MX RECORDS : ${(mx.Answer || []).slice(0, 3).map((x) => x.data).join(' | ') || 'None'}`,
+            `SPF POLICY : ${(txt.Answer || []).some((x) => /v=spf1/i.test(x.data)) ? 'PRESENT (v=spf1)' : 'Not published on apex'}`
+          ];
+          if (ips[0]) {
+            const g = await fetch(`https://ipwho.is/${encodeURIComponent(ips[0])}`).then((r) => r.json()).catch(() => null);
+            if (g && g.success !== false) lines.push(`ASN / GEO  : AS${g.connection?.asn || '?'} • ${g.connection?.isp || 'N/A'} (${g.city}, ${g.country})`);
+          }
+          out.textContent = lines.join('\n');
+        } catch (_e) { out.textContent = '[ERR] Audit lookup failed — check network.'; }
+      };
+      const showCli = () => {
+        const raw = inp.value.trim() || 'https://target.local';
+        const host = raw.replace(/^https?:\/\//i, '').split('/')[0].split(':')[0];
+        const url = /^https?:\/\//i.test(raw) ? raw : `https://${host}`;
+        out.textContent = [
+          `=== AUTHORIZED WEBSEC CLI SUITE (${host}) ===`,
+          `nmap -sV -sC -T4 --top-ports 1000 ${host}`,
+          `nikto -h ${url} -Tuning 123bde`,
+          `whatweb -a 3 ${url}`,
+          `sslscan --no-colour ${host}:443`,
+          `gobuster dir -u ${url} -w /usr/share/wordlists/dirb/common.txt`,
+          `zap-baseline.py -t ${url}`,
+          `proxychains4 -q nmap -sT -Pn -p 80,443 ${host}`
+        ].join('\n');
+      };
+      body.appendChild(el('div', { className: 'vd-term-form' }, [
+        inp,
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '▶ AUDIT', onClick: runPassive }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: 'CLI SUITE', onClick: showCli })
+      ]));
+      body.appendChild(out);
+      return;
+    }
+
+    if (app.kind === 'antiddos') {
+      const inp = el('input', { className: 'vd-input', type: 'text', value: 'https://futuristicsoftwares.github.io', placeholder: 'Protected URL...' });
+      const out = el('pre', { className: 'vd-term-out', text: '30 CYBERSHIELD ANTI-DDOS DEFENDER (100% DEFENSIVE • ZERO BOTNETS)\n4 Real Layers: Kernel SYN-Cookies • nftables Feodo C2 Blocklist • L7 Scrubbing Proxy • Anycast Edge API.' });
+      let timer = 0;
+      const btn = el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '▶ WATCHDOG', onClick: () => {
+        if (timer) { clearInterval(timer); timer = 0; btn.textContent = '▶ WATCHDOG'; out.textContent += '\n[STOPPED]'; return; }
+        const u = inp.value.trim() || 'https://futuristicsoftwares.github.io';
+        btn.textContent = '⏹ STOP';
+        out.textContent = `[CYBERSHIELD] Live latency watchdog on ${u}...\n`;
+        const tickWd = async () => {
+          if (!document.body.contains(out)) { clearInterval(timer); timer = 0; return; }
+          const t0 = performance.now();
+          try { await fetch(u, { mode: 'no-cors', cache: 'no-store' }); out.textContent += `[${new Date().toISOString().slice(11,19)} UTC] ${Math.round(performance.now() - t0)}ms • ONLINE\n`; }
+          catch (_e) { out.textContent += `[${new Date().toISOString().slice(11,19)} UTC] UNREACHABLE / BLOCKED\n`; }
+          out.scrollTop = out.scrollHeight;
+        };
+        tickWd();
+        timer = setInterval(tickWd, 4000);
+      } });
+      body.appendChild(el('div', { className: 'vd-term-form' }, [
+        inp, btn,
+        el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: 'HARDENING KIT', onClick: () => {
+          out.textContent = 'net.ipv4.tcp_syncookies = 1\nnet.ipv4.tcp_max_syn_backlog = 4096\nnet.ipv4.conf.all.rp_filter = 1\nlimit_req_zone $binary_remote_addr zone=fs_shield:20m rate=15r/s;\n# Native App: sudo cyberdeck-antiddos gui';
+        } })
+      ]));
+      body.appendChild(out);
+      return;
+    }
+
+    if (app.kind === 'trace') {
+      const inp = el('input', { className: 'vd-input', type: 'text', value: '1.1.1.1', placeholder: 'Public IPv4 or Domain...' });
+      const out = el('pre', { className: 'vd-term-out', text: '25 CYBERTRACE & 29 CYBERUNMASK // LIVE GEOIP, ASN, PTR & INFRA ATTRIBUTION' });
+      const runTrace = async () => {
+        const q = inp.value.trim().replace(/^https?:\/\//i, '').split('/')[0];
+        if (!q) return;
+        out.textContent = `[CYBERTRACE] Investigating ${q}...`;
+        try {
+          let ip = q;
+          if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(q)) {
+            const a = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(q)}&type=A`).then((r) => r.json()).catch(() => ({}));
+            ip = ((a.Answer || []).find((x) => x.type === 1) || {}).data || q;
+          }
+          const rev = `${ip.split('.').reverse().join('.')}.in-addr.arpa`;
+          const [g, p] = await Promise.all([
+            fetch(`https://ipwho.is/${encodeURIComponent(ip)}`).then((r) => r.json()).catch(() => null),
+            fetch(`https://dns.google/resolve?name=${encodeURIComponent(rev)}&type=PTR`).then((r) => r.json()).catch(() => ({}))
+          ]);
+          const ptr = (p.Answer || []).map((x) => x.data).join(', ') || 'No Reverse PTR Record';
+          const org = g ? `${g.connection?.isp || ''} ${g.connection?.org || ''}`.trim() : 'N/A';
+          out.textContent = [
+            `TARGET IP   : ${ip}`,
+            `REVERSE PTR : ${ptr}`,
+            `ASN / ISP   : AS${g?.connection?.asn || '?'} • ${org}`,
+            `LOCATION    : ${g?.city || '?'}, ${g?.region || '?'}, ${g?.country || '?'} (${g?.latitude || '?'}, ${g?.longitude || '?'})`,
+            `CLASS       : ${/cloudflare|akamai|fastly|aws|amazon|google|hetzner|ovh|digitalocean|mullvad|proton/i.test(org) ? 'CLOUD / CDN / VPS / VPN NODE' : 'RESIDENTIAL / ENTERPRISE ISP'}`
+          ].join('\n');
+        } catch (_e) { out.textContent = '[ERR] Trace failed.'; }
+      };
+      body.appendChild(el('div', { className: 'vd-term-form' }, [
+        inp,
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '🎯 TRACE', onClick: runTrace }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: '◎ WORLD 3D', onClick: () => openApp(APPS[0]) })
+      ]));
+      body.appendChild(out);
+      return;
+    }
+
+    if (app.kind === 'proxychains') {
+      const hops = ['socks5  127.0.0.1  9050   # Tor Local SOCKS5'];
+      const out = el('pre', { className: 'vd-term-out' });
+      const draw = () => {
+        const uniq = Array.from(new Set(hops));
+        out.textContent = `# ProxyChains-NG v1.1 (Zero Loopback Self-Loop)\ndynamic_chain\nproxy_dns\nquiet_mode\n\n[ProxyList]\n${uniq.join('\n')}\n\n# Usage: proxychains4 -q curl -s https://ipwho.is/`;
+      };
+      draw();
+      body.appendChild(el('div', { className: 'vd-row' }, [
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '+ SSH :1080', onClick: () => { hops.push('socks5  127.0.0.1  1080   # SSH Tunnel'); draw(); } }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: '⬇ EXPORT .CONF', onClick: () => { const b = new Blob([out.textContent], { type: 'text/plain' }); const a = el('a', { href: URL.createObjectURL(b), download: 'proxychains4.conf' }); a.click(); } })
+      ]));
+      body.appendChild(out);
+      return;
+    }
+
+    if (app.kind === 'vpn') {
+      const ta = el('textarea', { className: 'vd-term-out', style: 'min-height:130px;' });
+      ta.value = '[Interface]\nPrivateKey = <PRIVATE_KEY>\nAddress = 10.66.66.2/32\nDNS = 1.1.1.1\n\n[Peer]\nPublicKey = <PEER_PUBLIC_KEY>\nEndpoint = vpn.example.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0';
+      const status = el('pre', { className: 'vd-term-out', style: 'max-height:110px;', text: '23 WIREGUARD & CLOUDWARP HUB v1.2 — Paste any .conf to validate syntax.' });
+      body.appendChild(ta);
+      body.appendChild(el('div', { className: 'vd-row' }, [
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '✓ VALIDATE .CONF', onClick: () => {
+          const ok = /\[Interface\]/i.test(ta.value) && /PrivateKey\s*=/i.test(ta.value) && /\[Peer\]/i.test(ta.value) && /Endpoint\s*=/i.test(ta.value);
+          status.textContent = ok ? '[PASS] Clean WireGuard .conf format ready for /etc/wireguard/wg0.conf!' : '[FAIL] Check [Interface], PrivateKey=, [Peer], and Endpoint=.';
+        } }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: 'CHECK LIVE IP', onClick: async () => {
+          status.textContent = 'Checking live visible IP...';
+          try { const d = await fetch('https://ipwho.is/').then((r) => r.json()); status.textContent = `VISIBLE IP: ${d.ip} | ISP: ${d.connection?.isp || 'N/A'} | ${d.city}, ${d.country}`; }
+          catch (_e) { status.textContent = 'Offline.'; }
+        } })
+      ]));
+      body.appendChild(status);
+      return;
+    }
+
+    if (app.kind === 'control') {
+      const themeSel = el('select', { className: 'vd-select', onChange: (e) => {
+        document.body.dataset.vdTheme = e.target.value;
+        const topSel = document.getElementById('vd-theme-select');
+        if (topSel) topSel.value = e.target.value;
+      } }, ['neon-apex','cyber-neon','hacker','synthwave','orbital','stealth'].map((t) => el('option', { value: t, text: t.toUpperCase() })));
+      themeSel.value = document.body.dataset.vdTheme || 'neon-apex';
+      const transSel = el('select', { className: 'vd-select', onChange: (e) => { document.body.dataset.vdTrans = e.target.value; } }, [
+        el('option', { value: 'hyper', text: 'Hyper-Snap (0.12s)' }),
+        el('option', { value: 'android', text: 'AndroidOS Smooth (0.24s)' }),
+        el('option', { value: 'cinematic', text: 'Cinematic Sci-Fi (0.38s)' }),
+        el('option', { value: 'instant', text: 'Instant (0ms)' })
+      ]);
+      transSel.value = document.body.dataset.vdTrans || 'android';
+      body.appendChild(el('div', { className: 'vd-card' }, [
+        el('div', { className: 'vd-row' }, [el('span', { text: 'Live NEON / HUD Theme' }), themeSel]),
+        el('div', { className: 'vd-row' }, [el('span', { text: 'AndroidOS Window Transitions' }), transSel]),
+        el('div', { className: 'vd-row' }, [
+          el('span', { text: 'Conky Telemetry Overlay' }),
+          el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: 'TOGGLE CONKY', onClick: () => document.getElementById('vd-conky-toggle')?.click() })
+        ])
+      ]));
+      return;
+    }
+
+    if (app.kind === 'manual') {
+      body.appendChild(el('pre', { className: 'vd-term-out', text: [
+        'CYBERDECK OS PROFESSIONAL v3.1.0 NEON APEX // OPERATOR FIELD MANUAL',
+        '===================================================================',
+        '• 13 ANONYMOUS MODE v3.7 : Fail-closed Tor + IPv6 Drop + Loopback Auto-Heal',
+        '• 23 VPN & WIREGUARD v1.2: 0750 /etc/wireguard + .conf Validator + CloudWARP',
+        '• 28 PROXYCHAINS-NG v1.1 : Multi-hop chaining with automatic hop deduplication',
+        '• 30 CYBERSHIELD v1.1    : 4-Layer Anti-DDoS Defender (Kernel + nftables + L7)',
+        '• 32 CYBERAUDIT STUDIO   : Passive WebSec + Nmap/Nikto/Gobuster/ZAP/Burp Suite',
+        '• 22 CONTROL CENTER v3.0 : 21 Themes + AndroidOS App Transitions + Hyper Cursor',
+        '• FULL ONLINE GUIDE      : https://futuristicsoftwares.github.io/cyberdeckos-guide.html'
+      ].join('\n') }));
+      return;
+    }
+
     if (app.kind === 'world' || app.kind === 'iframe') {
       body.style.padding = '0';
       body.style.gap = '0';
@@ -822,20 +1024,41 @@
     taskList.appendChild(tbBtn);
   }
 
-  /* Mount Desktop Icons & Start Menu Items */
+  /* Mount Desktop Icons & Searchable Start Menu */
+  const startSearch = el('input', { type: 'search', className: 'vd-start-search', placeholder: 'Search CyberDeckOS v3.1 apps...' });
+  const startItemsHost = el('div', { style: 'display:grid;gap:4px;' });
+  function renderStartItems(q) {
+    const term = String(q || '').trim().toLowerCase();
+    startItemsHost.textContent = '';
+    APPS.filter((a) => !term || a.label.toLowerCase().includes(term) || a.id.includes(term)).forEach((app) => {
+      startItemsHost.appendChild(el('button', { type: 'button', className: 'vd-start-item', onClick: () => openApp(app) }, [
+        el('span', { text: app.icon }),
+        el('span', { text: app.label })
+      ]));
+    });
+  }
+  startSearch.addEventListener('input', () => renderStartItems(startSearch.value));
+  startMenu?.appendChild(startSearch);
+  startMenu?.appendChild(startItemsHost);
+  renderStartItems('');
+
   APPS.forEach((app) => {
     iconsHost.appendChild(el('button', { type: 'button', className: 'vd-icon', onClick: () => openApp(app) }, [
       el('span', { className: 'vd-icon__glyph', text: app.icon }),
       el('span', { text: app.label })
     ]));
-    startMenu?.appendChild(el('button', { type: 'button', className: 'vd-start-item', onClick: () => openApp(app) }, [
-      el('span', { text: app.icon }),
-      el('span', { text: app.label })
-    ]));
   });
 
-  startBtn?.addEventListener('click', () => startMenu?.classList.toggle('is-hidden'));
+  startBtn?.addEventListener('click', () => {
+    startMenu?.classList.toggle('is-hidden');
+    if (startMenu && !startMenu.classList.contains('is-hidden')) startSearch.focus();
+  });
   document.getElementById('vd-open-world')?.addEventListener('click', () => openApp(APPS[0]));
+  document.getElementById('vd-open-audit')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'audit')));
+  document.getElementById('vd-open-ctrl')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'control')));
+  document.getElementById('vd-theme-select')?.addEventListener('change', (e) => {
+    document.body.dataset.vdTheme = e.target.value;
+  });
   document.getElementById('vd-conky-toggle')?.addEventListener('click', () => {
     if (!conkyEl) return;
     if (isMobile()) conkyEl.classList.toggle('is-mobile-shown');
