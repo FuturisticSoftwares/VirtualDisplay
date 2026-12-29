@@ -330,7 +330,22 @@
     { id: 'ID-05 DE', code: 'DE', exit: 'Frankfurt, Germany', ipPrefix: '176.10.99', tz: 'Europe/Berlin' }
   ];
   let vdAnon = { active: false, slotIdx: 0, profileId: 'ID-01 CH', hostname: '', maskedIp: '', mac: '', fpId: '', exit: 'Standby', rotations: 0 };
+  const VD_STATE_KEY = 'fs_vd_session_state_v36';
+  const VD_BR_KEY = 'fs_vd_browser_session_v36';
+  const VD_ANON_KEY = 'fs_vd_anon_state_v36';
+  try {
+    const sa = JSON.parse(localStorage.getItem(VD_ANON_KEY) || 'null');
+    if (sa && typeof sa === 'object') vdAnon = Object.assign(vdAnon, sa);
+  } catch (_e) { /* ignore */ }
   const vdRandHex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(Math.ceil(n / 2)))).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, n).toUpperCase();
+  const vdSyncAnonHud = () => {
+    const ipEl = document.getElementById('vd-ip');
+    const ispEl = document.getElementById('vd-isp');
+    if (vdAnon.active) {
+      if (ipEl) ipEl.textContent = `${vdAnon.maskedIp} [ANON]`;
+      if (ispEl) ispEl.textContent = `ANON // ${vdAnon.exit}`;
+    }
+  };
   const vdApplyAnon = (idx) => {
     const p = VD_ANON_SLOTS[((idx % VD_ANON_SLOTS.length) + VD_ANON_SLOTS.length) % VD_ANON_SLOTS.length];
     vdAnon = {
@@ -345,10 +360,33 @@
       tz: p.tz,
       rotations: vdAnon.rotations + 1
     };
-    const ipEl = document.getElementById('vd-ip');
-    const ispEl = document.getElementById('vd-isp');
-    if (ipEl) ipEl.textContent = `${vdAnon.maskedIp} [ANON]`;
-    if (ispEl) ispEl.textContent = `ANON // ${vdAnon.exit}`;
+    try { localStorage.setItem(VD_ANON_KEY, JSON.stringify(vdAnon)); } catch (_e) { /* ignore */ }
+    vdSyncAnonHud();
+  };
+  let vdRestoring = false;
+  const saveVdWorkspace = () => {
+    if (vdRestoring) return;
+    try {
+      const wins = Array.from(winHost.querySelectorAll('.vd-win')).map((w) => ({
+        id: w.id.replace(/^vd-win-/, ''),
+        min: w.classList.contains('is-min'),
+        max: w.classList.contains('is-max'),
+        left: w.style.left || '',
+        top: w.style.top || '',
+        width: w.style.width || '',
+        height: w.style.height || '',
+        z: Number(w.style.zIndex) || 10
+      })).sort((a, b) => a.z - b.z);
+      localStorage.setItem(VD_STATE_KEY, JSON.stringify({ openApps: wins, theme: document.body.dataset.vdTheme || 'neon-apex', savedAt: Date.now() }));
+    } catch (_e) { /* ignore */ }
+  };
+  const resetVdWorkspace = () => {
+    try {
+      localStorage.removeItem(VD_STATE_KEY);
+      localStorage.removeItem(VD_BR_KEY);
+      localStorage.removeItem(VD_ANON_KEY);
+    } catch (_e) { /* ignore */ }
+    window.location.reload();
   };
   const APPS = [
     { id: 'browser', label: 'CyberBrowser', icon: '🌐', kind: 'browser' },
@@ -502,8 +540,25 @@
       let tid = 1;
       const BLOCKED_H = /(^|\.)(google\.|github\.com|youtube\.com|facebook\.com|x\.com|reddit\.com|bbc\.|cnn\.com|duckduckgo\.com|cloudflare\.com|amazon\.|linkedin\.com|stackoverflow\.com)/i;
       const mkTab = (u, t) => ({ id: tid++, url: u || 'cyber://home', title: t || 'CyberBrowser v3.3', mode: 'auto', hist: [u || 'cyber://home'], idx: 0 });
-      const tabs = [mkTab('cyber://home', 'CyberBrowser v3.3')];
+      let tabs = [mkTab('cyber://home', 'CyberBrowser v3.3')];
       let curId = tabs[0].id;
+      try {
+        const sb = JSON.parse(localStorage.getItem(VD_BR_KEY) || 'null');
+        if (sb && Array.isArray(sb.tabs) && sb.tabs.length) {
+          tabs = sb.tabs.slice(0, 12).map((x) => ({
+            id: tid++, url: x.url || 'cyber://home', title: x.title || 'Tab', mode: x.mode || 'auto',
+            hist: Array.isArray(x.hist) && x.hist.length ? x.hist : [x.url || 'cyber://home'],
+            idx: Math.max(0, Number(x.idx) || 0)
+          }));
+          curId = tabs[Math.max(0, Math.min(tabs.length - 1, Number(sb.curIdx) || 0))].id;
+        }
+      } catch (_e) { /* fresh */ }
+      const saveVdBr = () => {
+        try {
+          const curIdx = Math.max(0, tabs.findIndex((x) => x.id === curId));
+          localStorage.setItem(VD_BR_KEY, JSON.stringify({ tabs: tabs.map((x) => ({ url: x.url, title: x.title, mode: x.mode, hist: x.hist.slice(-10), idx: x.idx })), curIdx }));
+        } catch (_e) { /* ignore */ }
+      };
       const curTab = () => tabs.find((x) => x.id === curId) || tabs[0];
       const norm = (s) => {
         const q = String(s || '').trim();
@@ -544,6 +599,7 @@
         t.title = hostLbl(u);
         t.mode = forcedMode || 'auto';
         if (push !== false) { t.hist = t.hist.slice(0, t.idx + 1); t.hist.push(u); t.idx = t.hist.length - 1; }
+        saveVdBr();
         renderTabs();
         renderView();
       };
@@ -1283,11 +1339,12 @@
     win.style.zIndex = String(++zTop);
     winCount += 1;
 
-    const minBtn = el('button', { type: 'button', className: 'vd-btn', text: '_', title: 'Minimize', onClick: () => win.classList.add('is-min') });
-    const maxBtn = el('button', { type: 'button', className: 'vd-btn', text: '□', title: 'Maximize / Restore', onClick: () => win.classList.toggle('is-max') });
+    const minBtn = el('button', { type: 'button', className: 'vd-btn', text: '_', title: 'Minimize', onClick: () => { win.classList.add('is-min'); saveVdWorkspace(); } });
+    const maxBtn = el('button', { type: 'button', className: 'vd-btn', text: '□', title: 'Maximize / Restore', onClick: () => { win.classList.toggle('is-max'); saveVdWorkspace(); } });
     const closeBtn = el('button', { type: 'button', className: 'vd-btn vd-btn--danger', text: '×', title: 'Close', onClick: () => {
       win.remove();
       document.getElementById(`vd-tb-${app.id}`)?.remove();
+      saveVdWorkspace();
     } });
     const bar = el('div', { className: 'vd-win__bar' }, [
       el('span', { text: `${app.icon} ${app.label.toUpperCase()} // VIRTUAL APP` }),
@@ -1322,9 +1379,10 @@
 
     const tbBtn = el('button', {
       id: `vd-tb-${app.id}`, type: 'button', className: 'vd-btn', text: `${app.icon} ${app.label}`,
-      onClick: () => { win.classList.remove('is-min'); win.style.zIndex = String(++zTop); }
+      onClick: () => { win.classList.remove('is-min'); win.style.zIndex = String(++zTop); saveVdWorkspace(); }
     });
     taskList.appendChild(tbBtn);
+    saveVdWorkspace();
   }
 
   /* Mount Desktop Icons & Searchable Start Menu */
@@ -1343,6 +1401,7 @@
   startSearch.addEventListener('input', () => renderStartItems(startSearch.value));
   startMenu?.appendChild(startSearch);
   startMenu?.appendChild(startItemsHost);
+  startMenu?.appendChild(el('button', { type: 'button', className: 'vd-btn vd-btn--danger', style: 'margin-top:6px;', text: '↻ REBOOT / FRESH SESSION', onClick: resetVdWorkspace }));
   renderStartItems('');
 
   APPS.forEach((app) => {
@@ -1449,4 +1508,32 @@
   }
   tick();
   setInterval(tick, 1000);
+
+  // Persistent Workspace Auto-Save & Auto-Restore (Survives closing/hiding browser/app; resets on Reboot!)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveVdWorkspace(); });
+  window.addEventListener('pagehide', saveVdWorkspace);
+  window.addEventListener('beforeunload', saveVdWorkspace);
+  try {
+    const saved = JSON.parse(localStorage.getItem(VD_STATE_KEY) || 'null');
+    if (saved && Array.isArray(saved.openApps) && saved.openApps.length) {
+      vdRestoring = true;
+      if (saved.theme) document.body.dataset.vdTheme = saved.theme;
+      saved.openApps.forEach((st) => {
+        const appObj = APPS.find((a) => a.id === st.id);
+        if (!appObj) return;
+        openApp(appObj);
+        const w = document.getElementById(`vd-win-${appObj.id}`);
+        if (w) {
+          if (st.left) w.style.left = st.left;
+          if (st.top) w.style.top = st.top;
+          if (st.width) w.style.width = st.width;
+          if (st.height) w.style.height = st.height;
+          if (st.max) w.classList.add('is-max');
+          if (st.min) w.classList.add('is-min');
+        }
+      });
+      vdRestoring = false;
+      vdSyncAnonHud();
+    }
+  } catch (_e) { vdRestoring = false; }
 })();
