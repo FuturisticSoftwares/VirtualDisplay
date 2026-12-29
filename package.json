@@ -1,7 +1,7 @@
 {
   "name": "@futuristicsoftwares/virtualdisplay",
-  "version": "3.3.0",
-  "description": "CyberDeckOS v3.3.0 NEON APEX Virtual Screen Display — 22 Integrated Apps including Multi-Tab CyberBrowser v3.2, 33 DFIR Case Lab, CyberAudit Studio, CyberShield Anti-DDoS, CyberTrace OSINT, ProxyChains-NG, WireGuard Hub & Local Ollama AI",
+  "version": "3.4.0",
+  "description": "CyberDeckOS v3.4.0 NEON APEX Virtual Screen Display — 23 Integrated Apps including 34 1-Click My Leak Check, Multi-Tab CyberBrowser v3.2, 33 DFIR Case Lab, CyberAudit Studio, CyberShield Anti-DDoS & Mobile Zero-Overlap UI",
   "main": "src/virtual-display.js",
   "repository": {
     "type": "git",

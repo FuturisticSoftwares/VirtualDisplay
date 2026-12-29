@@ -323,6 +323,7 @@
   /* ── 5. All 21 Fast Native-Quality Built-In Virtual Apps (v3.2.0 NEON APEX + CyberBrowser v3.2) ── */
   const APPS = [
     { id: 'browser', label: 'CyberBrowser', icon: '🌐', kind: 'browser' },
+    { id: 'leakcheck', label: 'My Leak Check', icon: '🔍', kind: 'leakcheck' },
     { id: 'world', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
     { id: 'audit', label: 'CyberAudit Studio', icon: '⌖', kind: 'audit' },
     { id: 'antiddos', label: 'CyberShield DDoS', icon: '🛡', kind: 'antiddos' },
@@ -383,6 +384,55 @@
   });
 
   function buildAppContent(app, body) {
+    if (app.kind === 'leakcheck') {
+      const out = el('pre', { className: 'vd-term-out', text: '[1-CLICK IDENTITY & LEAK INSPECTOR] Scanning Public IPv4, ISP/ASN, Geo, WebRTC ICE & Machine Fingerprint...' });
+      const runCheck = async (withGps) => {
+        out.textContent = 'Scanning live visible IP, ISP, Geo, WebRTC ICE & Fingerprint...';
+        const ipd = await fetch('https://ipwho.is/').then((r) => r.json()).catch(() => null);
+        const rtcIps = await new Promise((resolve) => {
+          const RTCP = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+          if (!RTCP) { resolve([]); return; }
+          const set = new Set(); let done = false; let pc = null;
+          const end = () => { if (done) return; done = true; try { pc && pc.close(); } catch (_e) {} resolve(Array.from(set)); };
+          try {
+            pc = new RTCP({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            pc.createDataChannel('vd-leak');
+            pc.onicecandidate = (ev) => {
+              const c = ev && ev.candidate && ev.candidate.candidate;
+              if (!c) { end(); return; }
+              (c.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || []).forEach((x) => { if (x !== '0.0.0.0') set.add(x); });
+            };
+            pc.createOffer().then((o) => pc.setLocalDescription(o)).catch(end);
+            setTimeout(end, 2400);
+          } catch (_e) { end(); }
+        });
+        let gpsTxt = 'Not requested (click TEST GPS)';
+        if (withGps && navigator.geolocation) {
+          gpsTxt = await new Promise((res) => navigator.geolocation.getCurrentPosition(
+            (p) => res(`EXPOSED: ${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (±${Math.round(p.coords.accuracy)}m)`),
+            (e) => res(`BLOCKED (${e.message || 'denied'})`), { enableHighAccuracy: true, timeout: 6500 }
+          ));
+        }
+        out.textContent = [
+          `=== 34 MY IDENTITY & LEAK INSPECTOR (${new Date().toISOString().slice(0, 19).replace('T', ' ')} UTC) ===`,
+          `VISIBLE IPv4 : ${ipd?.ip || 'Offline'}`,
+          `ISP / ASN    : ${ipd?.connection?.isp || 'Unknown'} (AS${ipd?.connection?.asn || '?'})`,
+          `LOCATION     : ${ipd ? `${ipd.city}, ${ipd.region}, ${ipd.country} (${ipd.latitude}, ${ipd.longitude})` : 'Unavailable'}`,
+          `TIMEZONE     : System=${Intl.DateTimeFormat().resolvedOptions().timeZone} | IP=${ipd?.timezone?.id || '?'}`,
+          `WEBRTC ICE   : ${rtcIps.length ? `EXPOSED: ${rtcIps.join(', ')}` : 'SHIELDED (Zero Local/Public ICE Leaked)'}`,
+          `DEVICE GPS   : ${gpsTxt}`,
+          `HARDWARE     : ${navigator.platform} • ${navigator.hardwareConcurrency || '?'} Cores • ${window.screen.width}x${window.screen.height}`
+        ].join('\n');
+      };
+      body.appendChild(el('div', { className: 'vd-row' }, [
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '↻ 1-CLICK RE-SCAN', onClick: () => runCheck(false) }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: '📍 TEST GPS', onClick: () => runCheck(true) })
+      ]));
+      body.appendChild(out);
+      runCheck(false);
+      return;
+    }
+
     if (app.kind === 'browser') {
       body.style.padding = '0';
       body.style.gap = '0';
