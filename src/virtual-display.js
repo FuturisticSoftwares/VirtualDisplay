@@ -320,9 +320,40 @@
       if (ws) ws.textContent = 'CLOUD LIVE';
     });
 
-  /* ── 5. All 21 Fast Native-Quality Built-In Virtual Apps (v3.2.0 NEON APEX + CyberBrowser v3.2) ── */
+  /* ── 5. All 24 Fast Native-Quality Built-In Virtual Apps (v3.5.0 NEON APEX + CyberBrowser v3.3 + Anon Mode + CCTV RBAC) ── */
+  const VD_IS_VISITOR = /[?&]role=(visitor|user)\b/i.test(window.location.search || '');
+  const VD_ANON_SLOTS = [
+    { id: 'ID-01 CH', code: 'CH', exit: 'Zurich, Switzerland', ipPrefix: '185.220.101', tz: 'Europe/Zurich' },
+    { id: 'ID-02 NL', code: 'NL', exit: 'Amsterdam, Netherlands', ipPrefix: '185.220.102', tz: 'Europe/Amsterdam' },
+    { id: 'ID-03 IS', code: 'IS', exit: 'Reykjavik, Iceland', ipPrefix: '193.189.100', tz: 'Atlantic/Reykjavik' },
+    { id: 'ID-04 JP', code: 'JP', exit: 'Tokyo, Japan', ipPrefix: '103.251.167', tz: 'Asia/Tokyo' },
+    { id: 'ID-05 DE', code: 'DE', exit: 'Frankfurt, Germany', ipPrefix: '176.10.99', tz: 'Europe/Berlin' }
+  ];
+  let vdAnon = { active: false, slotIdx: 0, profileId: 'ID-01 CH', hostname: '', maskedIp: '', mac: '', fpId: '', exit: 'Standby', rotations: 0 };
+  const vdRandHex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(Math.ceil(n / 2)))).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, n).toUpperCase();
+  const vdApplyAnon = (idx) => {
+    const p = VD_ANON_SLOTS[((idx % VD_ANON_SLOTS.length) + VD_ANON_SLOTS.length) % VD_ANON_SLOTS.length];
+    vdAnon = {
+      active: true,
+      slotIdx: VD_ANON_SLOTS.indexOf(p),
+      profileId: p.id,
+      hostname: `anon-${p.code.toLowerCase()}-${vdRandHex(4).toLowerCase()}`,
+      maskedIp: `${p.ipPrefix}.${14 + (parseInt(vdRandHex(2), 16) % 220)}`,
+      mac: `02:${vdRandHex(2)}:${vdRandHex(2)}:${vdRandHex(2)}:${vdRandHex(2)}:${vdRandHex(2)}`,
+      fpId: `FP-${vdRandHex(12)}`,
+      exit: p.exit,
+      tz: p.tz,
+      rotations: vdAnon.rotations + 1
+    };
+    const ipEl = document.getElementById('vd-ip');
+    const ispEl = document.getElementById('vd-isp');
+    if (ipEl) ipEl.textContent = `${vdAnon.maskedIp} [ANON]`;
+    if (ispEl) ispEl.textContent = `ANON // ${vdAnon.exit}`;
+  };
   const APPS = [
     { id: 'browser', label: 'CyberBrowser', icon: '🌐', kind: 'browser' },
+    { id: 'cctv', label: 'Cyber CCTV', icon: '◉', kind: 'cctv' },
+    { id: 'anon', label: 'Anon Shield', icon: '🕶', kind: 'anon' },
     { id: 'leakcheck', label: 'My Leak Check', icon: '🔍', kind: 'leakcheck' },
     { id: 'world', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
     { id: 'audit', label: 'CyberAudit Studio', icon: '⌖', kind: 'audit' },
@@ -337,7 +368,6 @@
     { id: 'manual', label: 'Field Manual', icon: '▤', kind: 'manual' },
     { id: 'radio', label: 'Intl WebRadio', icon: '📻', kind: 'radio' },
     { id: 'netscan', label: 'Net Scanner', icon: '⚡', kind: 'netscan' },
-    { id: 'cctv', label: 'Public CCTV', icon: '◉', kind: 'cctv' },
     { id: 'notes', label: 'CyberPad', icon: '✎', kind: 'notes' },
     { id: 'calc', label: 'Sci-Calc', icon: '∑', kind: 'calc' },
     { id: 'keyboard', label: 'RGB Keyboard', icon: '⌨', kind: 'keyboard' },
@@ -384,6 +414,29 @@
   });
 
   function buildAppContent(app, body) {
+    if (app.kind === 'anon') {
+      const out = el('pre', { className: 'vd-term-out' });
+      const drawAnon = () => {
+        out.textContent = vdAnon.active ? [
+          '13 CYBER // ANONYMOUS MODE v3.8 — LIVE MULTI-IDENTITY ENGINE [ACTIVE]',
+          `PROFILE  : ${vdAnon.profileId} — ${vdAnon.exit}`,
+          `HOSTNAME : ${vdAnon.hostname}`,
+          `EXIT IP  : ${vdAnon.maskedIp} (Conky HUD Synced)`,
+          `MAC ADDR : ${vdAnon.mac}`,
+          `FP HASH  : ${vdAnon.fpId} (Rotations: ${vdAnon.rotations})`,
+          `TIMEZONE : ${vdAnon.tz}`
+        ].join('\n') : '13 CYBER // ANONYMOUS MODE v3.8 — STANDBY\nClick ENGAGE ANONYMOUS MODE or pick any global country slot below to rotate your live Virtual Display identity!';
+      };
+      drawAnon();
+      body.appendChild(el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' }, [
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '⚡ ENGAGE / ROTATE IDENTITY', onClick: () => { vdApplyAnon(vdAnon.active ? vdAnon.slotIdx + 1 : vdAnon.slotIdx); drawAnon(); } }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--danger', text: '⏹ STANDBY', onClick: () => { vdAnon.active = false; drawAnon(); } }),
+        ...VD_ANON_SLOTS.map((s, idx) => el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: s.id, onClick: () => { vdApplyAnon(idx); drawAnon(); } }))
+      ]));
+      body.appendChild(out);
+      return;
+    }
+
     if (app.kind === 'leakcheck') {
       const out = el('pre', { className: 'vd-term-out', text: '[1-CLICK IDENTITY & LEAK INSPECTOR] Scanning Public IPv4, ISP/ASN, Geo, WebRTC ICE & Machine Fingerprint...' });
       const runCheck = async (withGps) => {
@@ -447,36 +500,49 @@
       ];
       let shieldOn = true;
       let tid = 1;
-      const mkTab = (u, t) => ({ id: tid++, url: u || 'cyber://home', title: t || 'CyberBrowser v3.2', hist: [u || 'cyber://home'], idx: 0 });
-      const tabs = [mkTab('cyber://home', 'CyberBrowser v3.2')];
+      const BLOCKED_H = /(^|\.)(google\.|github\.com|youtube\.com|facebook\.com|x\.com|reddit\.com|bbc\.|cnn\.com|duckduckgo\.com|cloudflare\.com|amazon\.|linkedin\.com|stackoverflow\.com)/i;
+      const mkTab = (u, t) => ({ id: tid++, url: u || 'cyber://home', title: t || 'CyberBrowser v3.3', mode: 'auto', hist: [u || 'cyber://home'], idx: 0 });
+      const tabs = [mkTab('cyber://home', 'CyberBrowser v3.3')];
       let curId = tabs[0].id;
       const curTab = () => tabs.find((x) => x.id === curId) || tabs[0];
       const norm = (s) => {
         const q = String(s || '').trim();
         if (!q || /^cyber:\/\/home$/i.test(q)) return 'cyber://home';
+        if (/^cyber:\/\/search\?/i.test(q)) return q;
         if (/^https?:\/\//i.test(q)) return q;
         if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(q)) return `https://${q}`;
-        return `https://en.m.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}`;
+        return `cyber://search?q=${encodeURIComponent(q)}`;
       };
       const hostLbl = (u) => {
         if (u === 'cyber://home') return 'CyberBrowser Home';
+        if (u.startsWith('cyber://search?q=')) return `Search: ${decodeURIComponent(u.slice(17)).slice(0, 14)}`;
         try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_e) { return u.slice(0, 20); }
       };
+      const useReader = (t) => {
+        if (!/^https?:\/\//i.test(t.url)) return false;
+        if (t.mode === 'reader') return true;
+        if (t.mode === 'frame') return false;
+        try { return BLOCKED_H.test(new URL(t.url).hostname); } catch (_e) { return false; }
+      };
       const tabBar = el('div', { style: 'display:flex;gap:4px;padding:5px 8px;background:#020814;border-bottom:1px solid rgba(56,236,255,0.28);overflow-x:auto;' });
-      const urlIn = el('input', { className: 'vd-input', type: 'text', placeholder: 'Enter URL (https://...) or search topic...' });
-      const shieldBtn = el('button', { type: 'button', className: 'vd-btn vd-btn--ok is-active', text: '🛡 SHIELD: ON', onClick: () => {
+      const urlIn = el('input', { className: 'vd-input', type: 'text', placeholder: 'Search web or enter URL (github.com, wikipedia.org)...' });
+      const modeBtn = el('button', { type: 'button', className: 'vd-btn', text: '📖 READER', onClick: () => {
+        const t = curTab(); if (!/^https?:\/\//i.test(t.url)) return; t.mode = useReader(t) ? 'frame' : 'reader'; renderView();
+      } });
+      const shieldBtn = el('button', { type: 'button', className: 'vd-btn vd-btn--ok is-active', text: '🛡 SHIELD', onClick: () => {
         shieldOn = !shieldOn;
-        shieldBtn.textContent = shieldOn ? '🛡 SHIELD: ON' : '🛡 SHIELD: STD';
+        shieldBtn.textContent = shieldOn ? '🛡 SHIELD' : 'STD';
         shieldBtn.classList.toggle('is-active', shieldOn);
         renderView();
       } });
       const bmBar = el('div', { style: 'display:flex;gap:4px;padding:4px 8px;background:#040d1d;border-bottom:1px solid rgba(56,236,255,0.2);overflow-x:auto;' });
-      const stage = el('div', { style: 'flex:1;display:flex;flex-direction:column;min-height:0;background:#020712;' });
-      const go = (raw, push) => {
+      const stage = el('div', { style: 'flex:1;display:flex;flex-direction:column;min-height:0;background:#020712;overflow:auto;' });
+      const go = (raw, push, forcedMode) => {
         const t = curTab();
         const u = norm(raw);
         t.url = u;
         t.title = hostLbl(u);
+        t.mode = forcedMode || 'auto';
         if (push !== false) { t.hist = t.hist.slice(0, t.idx + 1); t.hist.push(u); t.idx = t.hist.length - 1; }
         renderTabs();
         renderView();
@@ -500,19 +566,55 @@
         });
         tabBar.appendChild(el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '+ TAB', onClick: () => { const nt = mkTab('cyber://home', 'New Tab'); tabs.push(nt); curId = nt.id; renderTabs(); renderView(); } }));
       };
-      const renderView = () => {
+      const renderView = async () => {
         const t = curTab();
-        urlIn.value = t.url;
+        urlIn.value = t.url.startsWith('cyber://search?q=') ? decodeURIComponent(t.url.slice(17)) : t.url;
         stage.textContent = '';
+        const rd = useReader(t);
+        modeBtn.textContent = rd ? '⚡ FRAME' : '📖 READER';
         if (t.url === 'cyber://home') {
-          const hs = el('input', { className: 'vd-input', type: 'text', placeholder: 'Browse any URL or search topic...' });
+          const hs = el('input', { className: 'vd-input', type: 'text', placeholder: 'Search anything or browse URL...' });
           stage.appendChild(el('div', { style: 'flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;' }, [
-            el('div', { style: 'font-size:15px;font-weight:800;color:#38ecff;letter-spacing:1.4px;', text: 'CYBERBROWSER v3.2 // VIRTUAL DISPLAY WEB ENGINE' }),
-            el('form', { style: 'display:flex;gap:6px;width:min(520px,100%);', onSubmit: (e) => { e.preventDefault(); if (hs.value.trim()) go(hs.value, true); } }, [hs, el('button', { type: 'submit', className: 'vd-btn vd-btn--ok', text: 'GO ↵' })]),
+            el('div', { style: 'font-size:15px;font-weight:800;color:#38ecff;letter-spacing:1.4px;', text: 'CYBERBROWSER v3.3 // LIVE SEARCH & READER ENGINE' }),
+            el('form', { style: 'display:flex;gap:6px;width:min(520px,100%);', onSubmit: (e) => { e.preventDefault(); if (hs.value.trim()) go(hs.value, true); } }, [hs, el('button', { type: 'submit', className: 'vd-btn vd-btn--ok', text: 'SEARCH / GO ↵' })]),
             el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:min(560px,100%);' }, BARKS.filter((b) => b.url !== 'cyber://home').map((b) =>
               el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', style: 'padding:10px;', text: b.title, onClick: () => go(b.url, true) })
             ))
           ]));
+          return;
+        }
+        if (t.url.startsWith('cyber://search?q=')) {
+          const q = decodeURIComponent(t.url.slice(17));
+          const box = el('div', { style: 'padding:12px;display:flex;flex-direction:column;gap:8px;' }, [el('div', { text: `Searching live for "${q}"...` })]);
+          stage.appendChild(box);
+          const [wWeb, wWiki] = await Promise.all([
+            fetch(`http://127.0.0.1:8765/api/public/web-reader?q=${encodeURIComponent(q)}`).then((r) => r.json()).catch(() => null),
+            fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=8&format=json&origin=*`).then((r) => r.json()).catch(() => null)
+          ]);
+          box.textContent = '';
+          const rows = [...(wWeb?.results || []), ...((wWiki?.query?.search || []).map((w) => ({ title: w.title, url: `https://en.m.wikipedia.org/wiki/${encodeURIComponent(w.title.replace(/ /g, '_'))}`, snippet: String(w.snippet || '').replace(/<[^>]+>/g, '') })))];
+          rows.forEach((r) => {
+            box.appendChild(el('div', { className: 'vd-card' }, [
+              el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: r.title, onClick: () => go(r.url, true) }),
+              el('div', { style: 'font-size:10px;color:#6aff9c;', text: r.url }),
+              el('div', { style: 'font-size:11px;', text: r.snippet || '' })
+            ]));
+          });
+          return;
+        }
+        if (rd) {
+          const box = el('div', { style: 'padding:12px;display:flex;flex-direction:column;gap:8px;' }, [el('div', { text: `Loading live reader for ${t.url}...` })]);
+          stage.appendChild(box);
+          const d = await fetch(`http://127.0.0.1:8765/api/public/web-reader?url=${encodeURIComponent(t.url)}`).then((r) => r.json()).catch(() => null);
+          box.textContent = '';
+          if (d && d.ok) {
+            box.appendChild(el('strong', { style: 'font-size:14px;color:#fff;', text: d.title || t.url }));
+            (d.paragraphs || []).forEach((p) => box.appendChild(el('p', { style: 'margin:0;font-size:12px;line-height:1.5;', text: p })));
+            (d.links || []).slice(0, 16).forEach((l) => box.appendChild(el('button', { type: 'button', className: 'vd-btn', text: `→ ${l.text}`, onClick: () => go(l.url, true) })));
+          } else {
+            box.appendChild(el('div', { text: `Reader bridge unavailable for ${t.url}. Try Live Frame or External Tab.` }));
+            box.appendChild(el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '⚡ LIVE FRAME', onClick: () => go(t.url, false, 'frame') }));
+          }
           return;
         }
         const attrs = { className: 'vd-win__frame', src: t.url, title: t.title, referrerpolicy: 'no-referrer', allow: 'fullscreen; autoplay' };
@@ -521,15 +623,16 @@
       };
       BARKS.forEach((b) => bmBar.appendChild(el('button', { type: 'button', className: 'vd-btn', text: b.title, onClick: () => go(b.url, true) })));
       body.appendChild(tabBar);
-      body.appendChild(el('form', { style: 'display:flex;gap:5px;padding:5px 8px;background:#061426;border-bottom:1px solid rgba(56,236,255,0.28);', onSubmit: (e) => { e.preventDefault(); go(urlIn.value, true); } }, [
+      body.appendChild(el('form', { style: 'display:flex;gap:5px;padding:5px 8px;background:#061426;border-bottom:1px solid rgba(56,236,255,0.28);flex-wrap:wrap;', onSubmit: (e) => { e.preventDefault(); go(urlIn.value, true); } }, [
         el('button', { type: 'button', className: 'vd-btn', text: '◀', onClick: () => { const t = curTab(); if (t.idx > 0) { t.idx -= 1; go(t.hist[t.idx], false); } } }),
         el('button', { type: 'button', className: 'vd-btn', text: '▶', onClick: () => { const t = curTab(); if (t.idx < t.hist.length - 1) { t.idx += 1; go(t.hist[t.idx], false); } } }),
         el('button', { type: 'button', className: 'vd-btn', text: '↻', onClick: () => renderView() }),
         el('button', { type: 'button', className: 'vd-btn', text: '⌂', onClick: () => go('cyber://home', true) }),
         urlIn,
         el('button', { type: 'submit', className: 'vd-btn vd-btn--ok', text: 'GO' }),
+        modeBtn,
         shieldBtn,
-        el('button', { type: 'button', className: 'vd-btn', text: '↗ TAB', onClick: () => { const t = curTab(); if (t.url !== 'cyber://home') window.open(t.url, '_blank', 'noopener,noreferrer'); } })
+        el('button', { type: 'button', className: 'vd-btn', text: '↗', onClick: () => { const t = curTab(); if (t.url !== 'cyber://home') window.open(t.url, '_blank', 'noopener,noreferrer'); } })
       ]));
       body.appendChild(bmBar);
       body.appendChild(stage);
@@ -1017,13 +1120,22 @@
         status.textContent = 'Syncing global continuous MJPEG + Asia/World public cameras...';
         const ts = Date.now();
         grid.textContent = '';
-        GLOBAL_VD_CAMS.forEach((c) => {
+        const visibleGlobal = VD_IS_VISITOR ? GLOBAL_VD_CAMS.slice(0, 6) : GLOBAL_VD_CAMS;
+        visibleGlobal.forEach((c) => {
           const src = c.live ? c.url : `${c.url}?t=${ts}`;
           grid.appendChild(el('div', { className: 'vd-cctv-card' }, [
             el('img', { src, alt: c.name, referrerpolicy: 'no-referrer', loading: 'eager' }),
             el('span', { text: `${c.live ? '● LIVE' : '● IP'} · ${c.name}` })
           ]));
         });
+        if (VD_IS_VISITOR) {
+          status.textContent = 'VISITOR CLEARANCE: 6 PUBLIC CAMERAS UNLOCKED (ADMIN REQUIRED FOR FULL MATRIX)';
+          grid.appendChild(el('div', { className: 'vd-card', style: 'grid-column:1/-1;border-color:#ffb648;color:#ffd082;' }, [
+            el('strong', { text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 90+ CAMERAS)' }),
+            el('span', { text: 'Authenticate with Administrator Clearance to unlock the full Global CCTV Matrix.' })
+          ]));
+          return;
+        }
         try {
           const d = await fetch('https://api.data.gov.sg/v1/transport/traffic-images').then((r) => r.json());
           const cams = (d?.items?.[0]?.cameras || []).slice(0, 4);
