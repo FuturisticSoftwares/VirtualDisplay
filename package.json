@@ -1,7 +1,7 @@
 {
   "name": "@futuristicsoftwares/virtualdisplay",
-  "version": "3.1.0",
-  "description": "CyberDeckOS v3.1.0 NEON APEX Virtual Screen Display — Comfortable Holographic HUD Virtual Desktop with CyberAudit Studio, Anti-DDoS, CyberTrace OSINT, ProxyChains-NG, WireGuard Hub, Local Ollama AI & 6 Live Themes",
+  "version": "3.2.0",
+  "description": "CyberDeckOS v3.2.0 NEON APEX Virtual Screen Display — Multi-Tab CyberBrowser v3.2, CyberAudit Studio, Anti-DDoS, CyberTrace OSINT, ProxyChains-NG, WireGuard Hub, Local Ollama AI & 6 Live Themes",
   "main": "src/virtual-display.js",
   "repository": {
     "type": "git",

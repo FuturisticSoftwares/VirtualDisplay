@@ -320,8 +320,9 @@
       if (ws) ws.textContent = 'CLOUD LIVE';
     });
 
-  /* ── 5. All 20 Fast Native-Quality Built-In Virtual Apps (v3.1.0 NEON APEX) ── */
+  /* ── 5. All 21 Fast Native-Quality Built-In Virtual Apps (v3.2.0 NEON APEX + CyberBrowser v3.2) ── */
   const APPS = [
+    { id: 'browser', label: 'CyberBrowser', icon: '🌐', kind: 'browser' },
     { id: 'world', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
     { id: 'audit', label: 'CyberAudit Studio', icon: '⌖', kind: 'audit' },
     { id: 'antiddos', label: 'CyberShield DDoS', icon: '🛡', kind: 'antiddos' },
@@ -381,6 +382,111 @@
   });
 
   function buildAppContent(app, body) {
+    if (app.kind === 'browser') {
+      body.style.padding = '0';
+      body.style.gap = '0';
+      const BARKS = [
+        { title: 'Home', url: 'cyber://home' },
+        { title: 'FuturisticSoftwares', url: 'https://futuristicsoftwares.github.io/' },
+        { title: 'CyberDeckOS Guide', url: 'https://futuristicsoftwares.github.io/cyberdeckos-guide.html' },
+        { title: 'Wikipedia', url: 'https://en.m.wikipedia.org/' },
+        { title: 'OpenStreetMap', url: 'https://www.openstreetmap.org/export/embed.html?bbox=120.85,14.35,121.20,14.78&layer=mapnik' },
+        { title: 'SpoofingBrowser', url: 'https://spoofingbrowser.vercel.app/' },
+        { title: 'PinoyUnknown', url: 'https://pinoyunknown.github.io/' }
+      ];
+      let shieldOn = true;
+      let tid = 1;
+      const mkTab = (u, t) => ({ id: tid++, url: u || 'cyber://home', title: t || 'CyberBrowser v3.2', hist: [u || 'cyber://home'], idx: 0 });
+      const tabs = [mkTab('cyber://home', 'CyberBrowser v3.2')];
+      let curId = tabs[0].id;
+      const curTab = () => tabs.find((x) => x.id === curId) || tabs[0];
+      const norm = (s) => {
+        const q = String(s || '').trim();
+        if (!q || /^cyber:\/\/home$/i.test(q)) return 'cyber://home';
+        if (/^https?:\/\//i.test(q)) return q;
+        if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(q)) return `https://${q}`;
+        return `https://en.m.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}`;
+      };
+      const hostLbl = (u) => {
+        if (u === 'cyber://home') return 'CyberBrowser Home';
+        try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_e) { return u.slice(0, 20); }
+      };
+      const tabBar = el('div', { style: 'display:flex;gap:4px;padding:5px 8px;background:#020814;border-bottom:1px solid rgba(56,236,255,0.28);overflow-x:auto;' });
+      const urlIn = el('input', { className: 'vd-input', type: 'text', placeholder: 'Enter URL (https://...) or search topic...' });
+      const shieldBtn = el('button', { type: 'button', className: 'vd-btn vd-btn--ok is-active', text: '🛡 SHIELD: ON', onClick: () => {
+        shieldOn = !shieldOn;
+        shieldBtn.textContent = shieldOn ? '🛡 SHIELD: ON' : '🛡 SHIELD: STD';
+        shieldBtn.classList.toggle('is-active', shieldOn);
+        renderView();
+      } });
+      const bmBar = el('div', { style: 'display:flex;gap:4px;padding:4px 8px;background:#040d1d;border-bottom:1px solid rgba(56,236,255,0.2);overflow-x:auto;' });
+      const stage = el('div', { style: 'flex:1;display:flex;flex-direction:column;min-height:0;background:#020712;' });
+      const go = (raw, push) => {
+        const t = curTab();
+        const u = norm(raw);
+        t.url = u;
+        t.title = hostLbl(u);
+        if (push !== false) { t.hist = t.hist.slice(0, t.idx + 1); t.hist.push(u); t.idx = t.hist.length - 1; }
+        renderTabs();
+        renderView();
+      };
+      const renderTabs = () => {
+        tabBar.textContent = '';
+        tabs.forEach((t) => {
+          tabBar.appendChild(el('button', {
+            type: 'button',
+            className: `vd-btn${t.id === curId ? ' is-active' : ''}`,
+            text: tabs.length > 1 ? `${t.title} ×` : t.title,
+            onClick: (ev) => {
+              if (tabs.length > 1 && ev.offsetX > ev.currentTarget.offsetWidth - 18) {
+                const i = tabs.findIndex((x) => x.id === t.id);
+                tabs.splice(i, 1);
+                if (curId === t.id) curId = tabs[Math.max(0, i - 1)].id;
+              } else { curId = t.id; }
+              renderTabs(); renderView();
+            }
+          }));
+        });
+        tabBar.appendChild(el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '+ TAB', onClick: () => { const nt = mkTab('cyber://home', 'New Tab'); tabs.push(nt); curId = nt.id; renderTabs(); renderView(); } }));
+      };
+      const renderView = () => {
+        const t = curTab();
+        urlIn.value = t.url;
+        stage.textContent = '';
+        if (t.url === 'cyber://home') {
+          const hs = el('input', { className: 'vd-input', type: 'text', placeholder: 'Browse any URL or search topic...' });
+          stage.appendChild(el('div', { style: 'flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;' }, [
+            el('div', { style: 'font-size:15px;font-weight:800;color:#38ecff;letter-spacing:1.4px;', text: 'CYBERBROWSER v3.2 // VIRTUAL DISPLAY WEB ENGINE' }),
+            el('form', { style: 'display:flex;gap:6px;width:min(520px,100%);', onSubmit: (e) => { e.preventDefault(); if (hs.value.trim()) go(hs.value, true); } }, [hs, el('button', { type: 'submit', className: 'vd-btn vd-btn--ok', text: 'GO ↵' })]),
+            el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:min(560px,100%);' }, BARKS.filter((b) => b.url !== 'cyber://home').map((b) =>
+              el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', style: 'padding:10px;', text: b.title, onClick: () => go(b.url, true) })
+            ))
+          ]));
+          return;
+        }
+        const attrs = { className: 'vd-win__frame', src: t.url, title: t.title, referrerpolicy: 'no-referrer', allow: 'fullscreen; autoplay' };
+        if (shieldOn) attrs.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups';
+        stage.appendChild(el('iframe', attrs));
+      };
+      BARKS.forEach((b) => bmBar.appendChild(el('button', { type: 'button', className: 'vd-btn', text: b.title, onClick: () => go(b.url, true) })));
+      body.appendChild(tabBar);
+      body.appendChild(el('form', { style: 'display:flex;gap:5px;padding:5px 8px;background:#061426;border-bottom:1px solid rgba(56,236,255,0.28);', onSubmit: (e) => { e.preventDefault(); go(urlIn.value, true); } }, [
+        el('button', { type: 'button', className: 'vd-btn', text: '◀', onClick: () => { const t = curTab(); if (t.idx > 0) { t.idx -= 1; go(t.hist[t.idx], false); } } }),
+        el('button', { type: 'button', className: 'vd-btn', text: '▶', onClick: () => { const t = curTab(); if (t.idx < t.hist.length - 1) { t.idx += 1; go(t.hist[t.idx], false); } } }),
+        el('button', { type: 'button', className: 'vd-btn', text: '↻', onClick: () => renderView() }),
+        el('button', { type: 'button', className: 'vd-btn', text: '⌂', onClick: () => go('cyber://home', true) }),
+        urlIn,
+        el('button', { type: 'submit', className: 'vd-btn vd-btn--ok', text: 'GO' }),
+        shieldBtn,
+        el('button', { type: 'button', className: 'vd-btn', text: '↗ TAB', onClick: () => { const t = curTab(); if (t.url !== 'cyber://home') window.open(t.url, '_blank', 'noopener,noreferrer'); } })
+      ]));
+      body.appendChild(bmBar);
+      body.appendChild(stage);
+      renderTabs();
+      renderView();
+      return;
+    }
+
     if (app.kind === 'audit') {
       const inp = el('input', { className: 'vd-input', type: 'text', value: 'https://futuristicsoftwares.github.io', placeholder: 'Authorized domain or URL...' });
       const out = el('pre', { className: 'vd-term-out', text: '32 CYBERAUDIT STUDIO v3.1 // AUTHORIZED WEB SECURITY & NETWORK ANALYZER\nClick PASSIVE AUDIT for live DNS/SPF/GeoIP/ASN inspection or CLI SUITE for Nmap/Nikto/Gobuster/ZAP/Burp commands.' });
@@ -1053,7 +1159,8 @@
     startMenu?.classList.toggle('is-hidden');
     if (startMenu && !startMenu.classList.contains('is-hidden')) startSearch.focus();
   });
-  document.getElementById('vd-open-world')?.addEventListener('click', () => openApp(APPS[0]));
+  document.getElementById('vd-open-browser')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'browser')));
+  document.getElementById('vd-open-world')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'world')));
   document.getElementById('vd-open-audit')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'audit')));
   document.getElementById('vd-open-ctrl')?.addEventListener('click', () => openApp(APPS.find((x) => x.id === 'control')));
   document.getElementById('vd-theme-select')?.addEventListener('change', (e) => {
