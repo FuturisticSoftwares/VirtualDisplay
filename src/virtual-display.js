@@ -326,6 +326,7 @@
     { id: 'world', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
     { id: 'audit', label: 'CyberAudit Studio', icon: '⌖', kind: 'audit' },
     { id: 'antiddos', label: 'CyberShield DDoS', icon: '🛡', kind: 'antiddos' },
+    { id: 'dfir', label: 'DFIR Case Lab', icon: '⚖', kind: 'dfir' },
     { id: 'trace', label: 'CyberTrace OSINT', icon: '⊕', kind: 'trace' },
     { id: 'proxychains', label: 'ProxyChains-NG', icon: '⛓', kind: 'proxychains' },
     { id: 'vpn', label: 'VPN / WireGuard', icon: '🔐', kind: 'vpn' },
@@ -561,6 +562,40 @@
         inp, btn,
         el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: 'HARDENING KIT', onClick: () => {
           out.textContent = 'net.ipv4.tcp_syncookies = 1\nnet.ipv4.tcp_max_syn_backlog = 4096\nnet.ipv4.conf.all.rp_filter = 1\nlimit_req_zone $binary_remote_addr zone=fs_shield:20m rate=15r/s;\n# Native App: sudo cyberdeck-antiddos gui';
+        } })
+      ]));
+      body.appendChild(out);
+      return;
+    }
+
+    if (app.kind === 'dfir') {
+      const titleIn = el('input', { className: 'vd-input', type: 'text', placeholder: 'Case Title / Phishing or Scam Subject...' });
+      const evTa = el('textarea', { className: 'vd-term-out', style: 'min-height:110px;', placeholder: 'Paste raw Email Headers, Scam Domain, Wallet Address, or IOC evidence...' });
+      const out = el('pre', { className: 'vd-term-out', text: '33 CYBERFORENSICS DFIR & CERT CASE BUILDER\nAnalyze phishing email headers, triage scam domains, inspect public crypto addresses, and seal a SHA-256 Law-Enforcement / CERT Referral Dossier.' });
+      const digestHex = async (s) => {
+        try {
+          const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+          return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
+        } catch (_e) { return 'SHA256-LOCAL'; }
+      };
+      body.appendChild(titleIn);
+      body.appendChild(evTa);
+      body.appendChild(el('div', { className: 'vd-row' }, [
+        el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: 'EMAIL HEADERS', onClick: async () => {
+          const raw = evTa.value || '';
+          const ips = Array.from(new Set((raw.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || []).filter((ip) => !/^(10\.|127\.|192\.168\.)/.test(ip))));
+          const h = await digestHex(raw);
+          out.textContent = `=== EMAIL HEADER FORENSICS ===\nPUBLIC RELAY IPs : ${ips.join(', ') || 'None'}\nEVIDENCE SHA-256 : ${h}\nAUTH CHECK       : ${/dmarc=fail|spf=fail|dkim=fail/i.test(raw) ? 'SPOOF / AUTH FAILURE DETECTED' : 'Check Authentication-Results header'}`;
+        } }),
+        el('button', { type: 'button', className: 'vd-btn vd-btn--cyan', text: 'SEAL CERT DOSSIER', onClick: async () => {
+          const ts = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+          const h = await digestHex(`${ts}\n${titleIn.value}\n${evTa.value}`);
+          out.textContent = `=== CYBERDECK OS DFIR CERT DOSSIER ===\nCASE ID    : FS-DFIR-${h.slice(0, 12).toUpperCase()}\nUTC TIME   : ${ts}\nTITLE      : ${titleIn.value || 'Cyber Incident'}\nSHA-256    : ${h}\n\nEVIDENCE:\n${evTa.value || '(none)'}\n\nAGENCIES   : PNP-ACG (acg.pnp.gov.ph) | NBI-CCD | DICT-CERT | FBI IC3`;
+        } }),
+        el('button', { type: 'button', className: 'vd-btn', text: '⬇ EXPORT .TXT', onClick: () => {
+          const b = new Blob([out.textContent], { type: 'text/plain;charset=utf-8' });
+          const a = el('a', { href: URL.createObjectURL(b), download: 'CyberDeckOS-DFIR-Dossier.txt' });
+          a.click();
         } })
       ]));
       body.appendChild(out);
