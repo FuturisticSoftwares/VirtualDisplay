@@ -19,7 +19,23 @@
   const volSlider = document.getElementById('vd-vol');
   const conkyEl = document.getElementById('vd-conky');
 
-  const isMobile = () => (window.innerWidth || 1280) <= 768;
+  const isMobile = () => (window.innerWidth || 1280) <= 960 || (window.innerHeight || 900) <= 560;
+function syncVdViewport() {
+  const vv = window.visualViewport;
+  const vh = Math.max(240, Math.round((vv && vv.height) ? vv.height : (window.innerHeight || 800)));
+  document.documentElement.style.setProperty('--vd-vh', `${vh}px`);
+  document.documentElement.dataset.vdOrientation = (window.innerWidth > vh) ? 'landscape' : 'portrait';
+}
+syncVdViewport();
+window.addEventListener('resize', syncVdViewport, { passive: true });
+window.addEventListener('orientationchange', () => {
+  syncVdViewport();
+  setTimeout(syncVdViewport, 160);
+  setTimeout(syncVdViewport, 380);
+}, { passive: true });
+if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+  window.visualViewport.addEventListener('resize', syncVdViewport, { passive: true });
+}
   const el = (tag, attrs, children) => {
     const n = document.createElement(tag);
     if (attrs) {

@@ -24,7 +24,9 @@ html, body.vd-body {
   margin: 0;
   width: 100%;
   height: 100%;
+  height: 100vh;
   height: 100dvh;
+  height: var(--vd-vh, 100dvh);
   overflow: hidden;
   color: #e6f8ff;
   font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
@@ -464,8 +466,15 @@ html, body.vd-body {
 .vd-conky-mclose { display: none; padding: 2px 6px; font-size: 9px; }
 .vd-icon__ver { font-size: 8.5px; color: var(--vd-emerald); opacity: 0.88; font-weight: 700; }
 
-/* Mobile & Tablet Responsive Adaptation */
-@media (max-width: 768px) {
+/* Mobile Portrait, Mobile Landscape & Mobile WebView Responsive Adaptation */
+@media (max-width: 960px), (max-height: 560px) {
+  .vd-viewport {
+    height: var(--vd-vh, 100dvh);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
   .vd-hide-sm { display: none !important; }
   .vd-conky-mobile-bar {
     display: flex;
@@ -494,19 +503,63 @@ html, body.vd-body {
     top: 38px;
     max-height: calc(100% - 48px);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     pointer-events: auto;
     z-index: 80;
     background: rgba(3, 10, 22, 0.98);
     border: 1px solid var(--vd-cyan);
   }
   .vd-conky.is-mobile-shown .vd-conky-mclose { display: inline-flex; }
-  .vd-icons { width: 100%; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+  .vd-desktop {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+  .vd-icons {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    align-content: start;
+    gap: 6px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding-bottom: 18px;
+  }
   .vd-win {
-    left: 4px !important;
-    top: 4px !important;
-    width: calc(100% - 8px) !important;
-    height: calc(100% - 8px) !important;
+    left: 2px !important;
+    top: 2px !important;
+    width: calc(100% - 4px) !important;
+    height: calc(100% - 4px) !important;
     resize: none;
   }
+  .vd-win__body {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+  }
+  .vd-start-menu {
+    max-height: calc(var(--vd-vh, 100dvh) - 86px);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
   .vd-radio-hud { left: 6px; right: 6px; bottom: 6px; width: calc(100% - 12px); }
+}
+
+/* Short-Height Landscape Tuning for Phones & Mobile WebViews */
+@media (max-height: 560px) {
+  .vd-topbar { padding: 3px 6px; gap: 5px; }
+  .vd-brand { font-size: 10px; }
+  .vd-btn, .vd-select { padding: 3px 6px; font-size: 9.5px; }
+  .vd-conky-mobile-bar { padding: 3px 6px; margin-bottom: 4px; font-size: 9.5px; }
+  .vd-desktop { padding: 5px; }
+  .vd-win__bar { padding: 4px 8px; font-size: 10px; }
+  .vd-win__body { padding: 8px 10px; gap: 6px; }
+  .vd-taskbar { padding: 3px 6px; }
+  .vd-start-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(560px, calc(100% - 12px)); }
 }
