@@ -19,23 +19,28 @@
   const volSlider = document.getElementById('vd-vol');
   const conkyEl = document.getElementById('vd-conky');
 
-  const isMobile = () => (window.innerWidth || 1280) <= 960 || (window.innerHeight || 900) <= 560;
-function syncVdViewport() {
-  const vv = window.visualViewport;
-  const vh = Math.max(240, Math.round((vv && vv.height) ? vv.height : (window.innerHeight || 800)));
-  document.documentElement.style.setProperty('--vd-vh', `${vh}px`);
-  document.documentElement.dataset.vdOrientation = (window.innerWidth > vh) ? 'landscape' : 'portrait';
-}
-syncVdViewport();
-window.addEventListener('resize', syncVdViewport, { passive: true });
-window.addEventListener('orientationchange', () => {
+  const getVdViewport = () => {
+    const vv = window.visualViewport;
+    return {
+      vw: Math.max(240, Math.round((vv && vv.width) ? vv.width : (window.innerWidth || 1280))),
+      vh: Math.max(240, Math.round((vv && vv.height) ? vv.height : (window.innerHeight || 800)))
+    };
+  };
+  const syncVdViewport = () => {
+    const { vw, vh } = getVdViewport();
+    document.documentElement.style.setProperty('--vd-vh', `${vh}px`);
+    document.documentElement.dataset.vdOrientation = vw > vh ? 'landscape' : 'portrait';
+  };
   syncVdViewport();
-  setTimeout(syncVdViewport, 160);
-  setTimeout(syncVdViewport, 380);
-}, { passive: true });
-if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
-  window.visualViewport.addEventListener('resize', syncVdViewport, { passive: true });
-}
+  window.addEventListener('resize', syncVdViewport, { passive: true });
+  window.addEventListener('orientationchange', () => { syncVdViewport(); setTimeout(syncVdViewport, 180); }, { passive: true });
+  if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+    window.visualViewport.addEventListener('resize', syncVdViewport, { passive: true });
+  }
+  const isMobile = () => {
+    const { vw, vh } = getVdViewport();
+    return vw <= 960 || vh <= 560;
+  };
   const el = (tag, attrs, children) => {
     const n = document.createElement(tag);
     if (attrs) {
@@ -51,15 +56,15 @@ if (window.visualViewport && typeof window.visualViewport.addEventListener === '
     return n;
   };
 
-  /* ── 1. Fast Snappy Boot Sequence (v3.1.0 NEON APEX) ────────────── */
+  /* ── 1. Tactical Quantum Boot Sequence (v3.4.0 — WhiteHatDev | FuturisticSoftwares) ── */
   const BOOT_LINES = [
-    '[  0.000] CyberDeckOS PROFESSIONAL v3.1.0 NEON APEX // Virtual Display Monitor-01',
-    '[  0.110] Initializing AndroidOS Smooth Window Compositor & 6 Live NEON Themes... [OK]',
-    '[  0.220] Arming CyberAudit Studio, CyberShield Anti-DDoS & CyberTrace OSINT... [OK]',
-    '[  0.340] Mounting ProxyChains-NG Studio, WireGuard/CloudWARP Hub & Control Center... [OK]',
-    '[  0.460] Starting Lower-Third International Web Radio Stream & Local Ollama AI... [OK]',
-    '[  0.580] Initializing CyberShell, Net Scanner, Public CCTV & CyberWorld 3D... [OK]',
-    '[  0.700] CyberDeckOS v3.1.0 NEON APEX Virtual Screen Display READY.'
+    '[ CyberDeckOS v3.4.0 // WhiteHatDev | FuturisticSoftwares ]',
+    '> Initiating Quantum Secure Boot... Authenticating System Identity [VERIFIED]',
+    '> Engaging Multi-Layer Encryption Shields & Loading Forensic Kernel Modules...',
+    '> Activating Neural Threat-Analysis Engine & Synchronizing Intel Feeds...',
+    '> Clearance Level: OMEGA // Military Tactical HUD & Dark-Ops Stealth: READY',
+    '> Digital Forensics, Investigation & Threat Analysis Suite: ONLINE [35 APPS]',
+    'SYSTEM STATUS: GREEN — Welcome, Operator. Protect the people. Protect the nation. Protect the grid.'
   ];
   let bootDone = false;
   function finishBoot() {
