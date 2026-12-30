@@ -411,7 +411,7 @@
   };
   const APPS = [
     { id: 'browser', ver: 'v3.5', label: 'CyberBrowser', icon: '🌐', kind: 'browser' },
-    { id: 'cctv', ver: 'v3.5', label: 'Cyber CCTV', icon: '◉', kind: 'cctv' },
+    { id: 'cctv', ver: 'v3.6', label: 'Cyber CCTV', icon: '◉', kind: 'cctv' },
     { id: 'anon', ver: 'v3.8', label: 'Anon Shield', icon: '🕶', kind: 'anon' },
     { id: 'leakcheck', ver: 'v3.4', label: 'My Leak Check', icon: '🔍', kind: 'leakcheck' },
     { id: 'world', ver: 'v9.8', label: 'CyberWorld 3D', icon: '◎', kind: 'world' },
@@ -1232,30 +1232,42 @@
         { name: 'Europe Finland · Helsinki Ring-I Highway Traffic', reg: 'TRAFFIC', url: 'https://weathercam.digitraffic.fi/C0150201.jpg', live: false },
         { name: 'Europe Finland · Espoo E18 Motorway Traffic', reg: 'TRAFFIC', url: 'https://weathercam.digitraffic.fi/C0150401.jpg', live: false }
       ];
-      const status = el('div', { text: 'Streaming live global public traffic & Earth-observation satellites v3.5...' });
+      const status = el('div', { text: 'Streaming live global public traffic & Earth-observation satellites v3.6...' });
       const grid = el('div', { className: 'vd-cctv-grid' });
       const smoothRefs = [];
       let pulseIv = 0;
+      const vdIpCache = {};
+      const resolveVdIp = (u, node) => {
+        try {
+          const h = new URL(u).hostname;
+          if (!h) return;
+          if (vdIpCache[h]) { node.textContent = `${node.dataset.base} · IP ${vdIpCache[h]}`; return; }
+          fetch(`https://dns.google/resolve?name=${encodeURIComponent(h)}&type=A`).then((r) => (r.ok ? r.json() : null)).then((d) => {
+            const a = (d?.Answer || []).find((x) => x.type === 1 && x.data);
+            if (a?.data) { vdIpCache[h] = String(a.data); if (node.isConnected) node.textContent = `${node.dataset.base} · IP ${vdIpCache[h]}`; }
+          }).catch(() => {});
+        } catch (_e) {}
+      };
       const loadCams = async () => {
-        status.textContent = 'Syncing 220+ Global Public Traffic & Deep-Space Satellite Cameras (Smooth 8s Stream)...';
+        status.textContent = 'Syncing 225+ Global Public Traffic & Deep-Space Satellite Cameras (Simultaneous 4s Smooth Stream)...';
         const ts = Date.now();
         grid.textContent = '';
         smoothRefs.length = 0;
         const visibleGlobal = VD_IS_VISITOR ? GLOBAL_VD_CAMS.slice(0, 6) : GLOBAL_VD_CAMS;
         visibleGlobal.forEach((c) => {
           const src = c.live ? c.url : `${c.url}?t=${ts}`;
-          const img = el('img', { src, alt: c.name, referrerpolicy: 'no-referrer', loading: 'eager' });
+          const img = el('img', { src, alt: c.name, referrerpolicy: 'no-referrer', loading: 'eager', decoding: 'async' });
           smoothRefs.push({ img, url: c.url, live: c.live });
-          grid.appendChild(el('div', { className: 'vd-cctv-card' }, [
-            img,
-            el('span', { text: `${c.reg === 'SATELLITE' ? '🛰 SAT' : '● TRAFFIC'} · ${c.name}` })
-          ]));
+          const lbl = el('span', { text: `${c.reg === 'SATELLITE' ? '🛰 SAT' : '● TRAFFIC'} · ${c.name}` });
+          lbl.dataset.base = lbl.textContent;
+          resolveVdIp(c.url, lbl);
+          grid.appendChild(el('div', { className: 'vd-cctv-card' }, [img, lbl]));
         });
         if (VD_IS_VISITOR) {
-          status.textContent = 'CYBER CCTV v3.5 // VISITOR CLEARANCE: 6 PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED';
+          status.textContent = 'CYBER CCTV v3.6 // VISITOR CLEARANCE: 6 PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED';
           grid.appendChild(el('div', { className: 'vd-card', style: 'grid-column:1/-1;border-color:#ffb648;color:#ffd082;' }, [
-            el('strong', { text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 220+ CAMERAS)' }),
-            el('span', { text: 'Authenticate with Administrator Clearance to unlock the full 220+ Global Traffic (SG/US/CA/EU/HK) & NASA DSCOVR Satellite Matrix.' })
+            el('strong', { text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 225+ CAMERAS)' }),
+            el('span', { text: 'Authenticate with Administrator Clearance to unlock the full 225+ Global Traffic (SG/US/CA/EU/HK) & NASA DSCOVR Satellite Matrix.' })
           ]));
         } else {
           const [sgRes, epicRes, txRes, caRes] = await Promise.all([
@@ -1269,12 +1281,12 @@
             const dt = String(ep.date || '').split(' ')[0].replace(/-/g, '/');
             if (!dt || !ep.image) return;
             const u = `https://epic.gsfc.nasa.gov/archive/natural/${dt}/jpg/${ep.image}.jpg`;
-            grid.appendChild(el('div', { className: 'vd-cctv-card' }, [el('img', { src: u, alt: 'NASA DSCOVR Earth Satellite', referrerpolicy: 'no-referrer', loading: 'lazy' }), el('span', { text: `🛰 NASA DSCOVR L1 Earth #${i + 1}` })]));
+            grid.appendChild(el('div', { className: 'vd-cctv-card' }, [el('img', { src: u, alt: 'NASA DSCOVR Earth Satellite', referrerpolicy: 'no-referrer', loading: 'lazy', decoding: 'async' }), el('span', { text: `🛰 NASA DSCOVR L1 Earth #${i + 1}` })]));
             extra += 1;
           });
           (sgRes?.items?.[0]?.cameras || []).slice(0, 16).forEach((c) => {
             if (!c.image || !c.image.startsWith('https://images.data.gov.sg/')) return;
-            const img = el('img', { src: c.image, alt: `Singapore LTA Traffic Cam ${c.camera_id}`, referrerpolicy: 'no-referrer', loading: 'lazy' });
+            const img = el('img', { src: c.image, alt: `Singapore LTA Traffic Cam ${c.camera_id}`, referrerpolicy: 'no-referrer', loading: 'lazy', decoding: 'async' });
             smoothRefs.push({ img, url: c.image, live: false });
             grid.appendChild(el('div', { className: 'vd-cctv-card' }, [img, el('span', { text: `● SG TRAFFIC · LTA #${c.camera_id}` })]));
             extra += 1;
@@ -1282,7 +1294,7 @@
           (Array.isArray(txRes) ? txRes : []).forEach((c) => {
             const u = String(c.screenshot_address || '');
             if (!/^https:\/\//i.test(u)) return;
-            const img = el('img', { src: u, alt: c.location_name || 'Austin TX Traffic', referrerpolicy: 'no-referrer', loading: 'lazy' });
+            const img = el('img', { src: u, alt: c.location_name || 'Austin TX Traffic', referrerpolicy: 'no-referrer', loading: 'lazy', decoding: 'async' });
             smoothRefs.push({ img, url: u, live: false });
             grid.appendChild(el('div', { className: 'vd-cctv-card' }, [img, el('span', { text: `● US-TX TRAFFIC · ${String(c.location_name || 'Highway').slice(0, 32)}` })]));
             extra += 1;
@@ -1290,25 +1302,31 @@
           (Array.isArray(caRes) ? caRes : []).forEach((c, i) => {
             const u = String(c.camera_url?.url || '');
             if (!/^https:\/\//i.test(u)) return;
-            const img = el('img', { src: u, alt: c.camera_location || 'Calgary Traffic', referrerpolicy: 'no-referrer', loading: 'lazy' });
+            const img = el('img', { src: u, alt: c.camera_location || 'Calgary Traffic', referrerpolicy: 'no-referrer', loading: 'lazy', decoding: 'async' });
             smoothRefs.push({ img, url: u, live: false });
             grid.appendChild(el('div', { className: 'vd-cctv-card' }, [img, el('span', { text: `● CA TRAFFIC · ${String(c.camera_location || `Cam #${i + 1}`).slice(0, 32)}` })]));
             extra += 1;
           });
-          status.textContent = `CYBER CCTV v3.5 LIVE (${GLOBAL_VD_CAMS.length + extra} streams: NASA DSCOVR / Himawari-9 Satellites + SG / US / CA / EU / HK / AU Traffic)`;
+          status.textContent = `CYBER CCTV v3.6 LIVE (${GLOBAL_VD_CAMS.length + extra} simultaneous streams: NASA DSCOVR / Himawari-9 + SG / US / CA / EU / HK / AU Traffic)`;
         }
         if (pulseIv) clearInterval(pulseIv);
         pulseIv = setInterval(() => {
           if (!document.body.contains(grid)) { clearInterval(pulseIv); pulseIv = 0; return; }
-          smoothRefs.slice(0, 16).forEach((ref) => {
+          smoothRefs.slice(0, 32).forEach((ref) => {
             if (ref.live) return;
             const nextSrc = `${ref.url}${ref.url.includes('?') ? '&' : '?'}t=${Date.now()}`;
             const pre = new Image();
             pre.referrerPolicy = 'no-referrer';
-            pre.onload = () => { if (ref.img.isConnected) ref.img.src = nextSrc; };
+            pre.decoding = 'async';
+            pre.onload = () => {
+              if (!ref.img.isConnected) return;
+              const commit = () => requestAnimationFrame(() => { if (ref.img.isConnected) ref.img.src = nextSrc; });
+              if (pre.decode) pre.decode().then(commit).catch(commit);
+              else commit();
+            };
             pre.src = nextSrc;
           });
-        }, 8000);
+        }, 4000);
       };
       body.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
         status, el('button', { type: 'button', className: 'vd-btn vd-btn--ok', text: '↻ REFRESH', onClick: loadCams })
